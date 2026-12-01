@@ -16,6 +16,11 @@
  * (en la web o en el Google Form) vea precios y especialistas sin registrarse de nuevo.
  * La web nunca recibe la lista de correos: solo un sí o un no.
  *
+ * Panel privado de la web (/admin): atiende { accion: 'estadisticas', clave } y devuelve solo
+ * conteos (por mes, estado, identidad, edad...), nunca nombres ni contactos. La clave NO está en
+ * este archivo (el repositorio es público): se crea una vez con la función crearClaveEstadisticas()
+ * y queda guardada en las propiedades del script.
+ *
  * Instalación (una sola vez, con la cuenta de la Fundación):
  *  1. Crea una hoja de cálculo nueva en Google Drive (p. ej. "Registros web Unitrans").
  *  2. Menú Extensiones → Apps Script. Borra lo que haya y pega este archivo completo. Guarda.
@@ -78,6 +83,17 @@ const MAX_INTENTOS_POR_HORA = 8;
 const COMO_TEXTO = ['telefono', 'representanteTelefono', 'representanteCedula'];
 
 function doPost(e) {
+  // Estadísticas para el panel privado: solo lectura, no espera el bloqueo de los registros
+  let pedido = null;
+  try { pedido = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { /* sigue abajo */ }
+  if (pedido && pedido.accion === 'estadisticas') {
+    try {
+      return respuesta(estadisticas(pedido.clave, pedido.dias));
+    } catch (err) {
+      return respuesta({ ok: false, error: String(err) });
+    }
+  }
+
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
@@ -269,6 +285,173 @@ function limpiar(valor, comoTexto) {
   let texto = Array.isArray(valor) ? valor.join(', ') : String(valor);
   texto = texto.slice(0, 500).trim();
   return texto && (comoTexto || /^[=+\-@]/.test(texto)) ? "'" + texto : texto;
+}
+
+/* ---------- Estadísticas para el panel privado ---------- */
+
+const ZONA_HORARIA = 'America/Caracas';
+
+// Ejecuta esta función UNA vez desde el editor (elígela arriba y pulsa ▶ Ejecutar).
+// Crea la clave y la muestra en el "Registro de ejecución": cópiala en Vercel como
+// APPS_SCRIPT_ESTADISTICAS_CLAVE. Si la vuelves a ejecutar, la clave anterior deja de servir.
+function crearClaveEstadisticas() {
+  const clave = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('CLAVE_ESTADISTICAS', clave);
+  Logger.log('Clave para Vercel (APPS_SCRIPT_ESTADISTICAS_CLAVE): ' + clave);
+  return clave;
+}
+
+function claveEstadisticasValida(clave) {
+  const guardada = PropertiesService.getScriptProperties().getProperty('CLAVE_ESTADISTICAS');
+  if (!guardada) return false;
+  const a = String(clave || '');
+  if (a.length !== guardada.length) return false;
+  let diferencia = 0;
+  for (let i = 0; i < a.length; i++) diferencia |= a.charCodeAt(i) ^ guardada.charCodeAt(i);
+  return diferencia === 0;
+}
+
+// La pestaña de respuestas del Google Form tiene a todas las personas: las del formulario
+// y las de la web (el Apps Script del formulario viejo también escribe ahí).
+function hojaDeRespuestas() {
+  const libro = HOJA_FORMULARIO ? SpreadsheetApp.openById(HOJA_FORMULARIO) : SpreadsheetApp.getActiveSpreadsheet();
+  const hojas = libro.getSheets().filter(function (h) { return h.getName() !== HOJA && h.getLastColumn() > 0; });
+  return hojas.find(function (h) { return !!h.getFormUrl(); }) ||
+    hojas.find(function (h) { return /^(respuestas de formulario|form responses)/.test(normalizar(h.getName())); }) ||
+    libro.getSheetByName(HOJA);
+}
+
+function estadisticas(clave, diasPedidos) {
+  if (!claveEstadisticasValida(clave)) {
+    Utilities.sleep(500);
+    return { ok: false, error: 'clave incorrecta o sin crear' };
+  }
+  const hoja = hojaDeRespuestas();
+  if (!hoja) return { ok: false, error: 'no se encontró la pestaña de respuestas' };
+
+  const valores = hoja.getDataRange().getValues();
+  const titulos = (valores[0] || []).map(normalizar);
+  function columna(regla, evitar) {
+    return titulos.findIndex(function (t) { return regla.test(t) && !(evitar && evitar.test(t)); });
+  }
+  const col = {
+    fecha: columna(/marca temporal|timestamp|fecha de registro/),
+    nacimiento: columna(/fecha de nacimiento/),
+    edad: columna(/edad/, /representante/),
+    identidad: columna(/identidad/),
+    sexo: columna(/sexo/),
+    estado: columna(/estado/, /representante/),
+    intervenciones: columna(/intervenci/),
+  };
+
+  const dias = [7, 30, 90, 365].indexOf(Number(diasPedidos)) > -1 ? Number(diasPedidos) : 30;
+  const ahora = new Date();
+  const hoy = Utilities.formatDate(ahora, ZONA_HORARIA, 'yyyy-MM-dd');
+  const limite7 = new Date(ahora.getTime() - 7 * 864e5);
+  const limite30 = new Date(ahora.getTime() - 30 * 864e5);
+  const limiteRango = new Date(ahora.getTime() - dias * 864e5);
+  const limiteAnterior = new Date(ahora.getTime() - 2 * dias * 864e5);
+
+  const porMes = {}, porDia = {}, identidad = {}, sexo = {}, estado = {}, edades = {}, intervenciones = {};
+  let total = 0, ultimos7 = 0, ultimos30 = 0, enRango = 0, rangoAnterior = 0, menores = 0, mesActual = 0;
+  const mesHoy = hoy.slice(0, 7);
+
+  function sumar(mapa, valor) {
+    const texto = String(valor === undefined || valor === null ? '' : valor).trim();
+    const llave = texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : 'Sin dato';
+    mapa[llave] = (mapa[llave] || 0) + 1;
+  }
+
+  for (let f = 1; f < valores.length; f++) {
+    const fila = valores[f];
+    if (!fila.some(function (v) { return v !== '' && v !== null; })) continue;
+    total++;
+
+    const fecha = col.fecha > -1 && fila[col.fecha] instanceof Date ? fila[col.fecha] : null;
+    if (fecha) {
+      const mes = Utilities.formatDate(fecha, ZONA_HORARIA, 'yyyy-MM');
+      porMes[mes] = (porMes[mes] || 0) + 1;
+      if (mes === mesHoy) mesActual++;
+      if (fecha >= limite7) ultimos7++;
+      if (fecha >= limite30) ultimos30++;
+      if (fecha >= limiteRango) {
+        enRango++;
+        const dia = Utilities.formatDate(fecha, ZONA_HORARIA, 'yyyy-MM-dd');
+        porDia[dia] = (porDia[dia] || 0) + 1;
+      } else if (fecha >= limiteAnterior) {
+        rangoAnterior++;
+      }
+    }
+
+    // Edad: la columna "edad" o, si no hay, la calculada con la fecha de nacimiento
+    const numeroEdad = col.edad > -1 ? String(fila[col.edad]).match(/\d+/) : null;
+    let edad = numeroEdad ? parseInt(numeroEdad[0], 10) : NaN;
+    if (isNaN(edad) && col.nacimiento > -1 && fila[col.nacimiento] instanceof Date) {
+      edad = Math.floor((ahora - fila[col.nacimiento]) / (365.25 * 864e5));
+    }
+    let grupo = 'Sin dato';
+    if (!isNaN(edad) && edad > 0 && edad < 100) {
+      if (edad < 18) { grupo = 'Menos de 18'; menores++; }
+      else if (edad < 25) grupo = '18 a 24';
+      else if (edad < 35) grupo = '25 a 34';
+      else if (edad < 45) grupo = '35 a 44';
+      else grupo = '45 o más';
+    }
+    edades[grupo] = (edades[grupo] || 0) + 1;
+
+    if (col.identidad > -1) sumar(identidad, fila[col.identidad]);
+    if (col.sexo > -1) sumar(sexo, fila[col.sexo]);
+    if (col.estado > -1) sumar(estado, fila[col.estado]);
+    if (col.intervenciones > -1) {
+      String(fila[col.intervenciones] || '').split(/,\s+(?=[A-ZÁÉÍÓÚÑ])/).forEach(function (op) {
+        if (op.trim()) sumar(intervenciones, op);
+      });
+    }
+  }
+
+  function ordenar(mapa, maximo) {
+    const lista = Object.keys(mapa).map(function (k) { return { nombre: k, valor: mapa[k] }; })
+      .sort(function (a, b) { return b.valor - a.valor; });
+    if (lista.length <= maximo) return lista;
+    const resto = lista.slice(maximo - 1).reduce(function (a, x) { return a + x.valor; }, 0);
+    return lista.slice(0, maximo - 1).concat([{ nombre: 'Otros', valor: resto }]);
+  }
+
+  // Últimos 12 meses, con ceros donde no hubo registros
+  const meses = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(ahora.getFullYear(), ahora.getMonth() - i, 15);
+    const m = Utilities.formatDate(d, ZONA_HORARIA, 'yyyy-MM');
+    meses.push({ mes: m, valor: porMes[m] || 0 });
+  }
+  const diasLista = [];
+  for (let i = dias - 1; i >= 0; i--) {
+    const d = Utilities.formatDate(new Date(ahora.getTime() - i * 864e5), ZONA_HORARIA, 'yyyy-MM-dd');
+    diasLista.push({ fecha: d, valor: porDia[d] || 0 });
+  }
+  const ordenEdades = ['Menos de 18', '18 a 24', '25 a 34', '35 a 44', '45 o más', 'Sin dato'];
+
+  return {
+    ok: true,
+    estadisticas: {
+      hoja: hoja.getName(),
+      dias: dias,
+      total: total,
+      ultimos7: ultimos7,
+      ultimos30: ultimos30,
+      mesActual: mesActual,
+      enRango: enRango,
+      rangoAnterior: rangoAnterior,
+      menores: menores,
+      porMes: meses,
+      porDia: diasLista,
+      edades: ordenEdades.filter(function (g) { return edades[g]; }).map(function (g) { return { nombre: g, valor: edades[g] }; }),
+      identidad: ordenar(identidad, 8),
+      sexo: ordenar(sexo, 5),
+      estado: ordenar(estado, 10),
+      intervenciones: ordenar(intervenciones, 10),
+    },
+  };
 }
 
 function respuesta(obj) {

@@ -250,3 +250,28 @@ El código de este repositorio se publica bajo **CC0 1.0 Universal** (ver [`LICE
 
 © 2025 **Fundación Unitrans**. Organización sin fines de lucro · Venezuela
 Instagram: [@FundacionUnitrans](https://www.instagram.com/fundacionunitrans/) · Telegram: [t.me/FundacionUnitransOf](https://t.me/FundacionUnitransOf) · Correo: [fundaunitrans2020@gmail.com](mailto:fundaunitrans2020@gmail.com)
+
+
+## Panel privado (`/admin`)
+
+Estadísticas solo para la administración: personas registradas (conteos de la hoja del Google Form),
+visitas a la web (Vercel Web Analytics) e Instagram. No muestra nombres ni contactos, solo conteos.
+
+- **Acceso:** contraseña en la variable de entorno `ADMIN_PASSWORD` de Vercel (mínimo 12 caracteres).
+  Al entrar se crea una cookie firmada, `HttpOnly`, `Secure`, `SameSite=Strict`, que dura 8 horas.
+  Los datos solo salen de `/api/admin/datos` con esa cookie; la página `/admin/` por sí sola no tiene datos.
+  Cambiar la contraseña cierra todas las sesiones.
+- **Variables de entorno (Vercel → Settings → Environment Variables):**
+
+  | Variable | Para qué |
+  |---|---|
+  | `ADMIN_PASSWORD` | Contraseña del panel |
+  | `APPS_SCRIPT_ESTADISTICAS_CLAVE` | Clave que crea `crearClaveEstadisticas()` en el Apps Script del formulario viejo |
+  | `VERCEL_ANALYTICS_TOKEN` | Token de Vercel (Account Settings → Tokens) con acceso al equipo del proyecto |
+  | `INSTAGRAM_TOKEN` | Token de larga duración de la Instagram API (dura 60 días) |
+  | `INSTAGRAM_USER_ID` | Solo si el token es de Facebook Login (`EAA…`) |
+  | `APPS_SCRIPT_ESTADISTICAS_URL` | Opcional: otra URL de Apps Script (por defecto, la del formulario viejo) |
+
+- Cada fuente funciona por separado: si falta una variable, el panel muestra los pasos para conectarla.
+- Código: `admin/` (página), `api/admin/` (entrar, salir, datos), `api/_lib/` (sesión y fuentes),
+  y la acción `estadisticas` en `google-apps-script/Codigo.gs`.
