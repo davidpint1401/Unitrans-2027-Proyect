@@ -912,3 +912,19 @@ html:not(.reg-locked) [data-candado] { display: none !important; }
 }
 .vacation-note svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; color: var(--logo-orange); }
 .vacation-note strong { display: block; font-family: var(--font-title); color: var(--text); }
+
+/* ---------- Utilidades de estilo (evitan style="" inline para CSP estricta) ---------- */
+.pt-0 { padding-top: 0; }
+.py-notice { padding-block: 0 8px; }
+.mt-0 { margin-top: 0; }
+.mt-12 { margin-top: 12px; }
+.mt-14 { margin-top: 14px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mt-32 { margin-top: 32px; }
+.eyebrow--white { background: #fff; }
+.avatar--blue { background: var(--brand-blue); }
+.avatar--blue-dark { background: var(--brand-blue-dark); }
+.avatar--berry { background: #B23A57; }
+.avatar--green { background: #2C7268; }
+.avatar--olive { background: #6A5F12; }

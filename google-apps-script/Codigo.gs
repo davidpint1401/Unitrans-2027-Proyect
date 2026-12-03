@@ -71,7 +71,35 @@ const COLUMNAS = [
 ];
 
 // Máximo de verificaciones por correo y por hora (evita que alguien pruebe correos ajenos al azar)
-const MAX_INTENTOS_POR_HORA = 8;
+const MAX_INTENTOS_POR_HORA = 5;
+// Límites anti-spam para proteger la hoja y la cuota de avisos
+const MAX_REGISTROS_POR_HORA = 3;
+const MAX_PETICIONES_GLOBAL_MIN = 30;
+const MAX_PAYLOAD_BYTES = 20480;
+
+// Listas blancas idénticas a registro-config.js (impiden inyección de valores arbitrarios)
+const OPCIONES_VALIDAS = {
+  sexoAsignado: ['Hembra', 'Varón', 'Intersex'],
+  identidad: ['Mujer', 'Hombre', 'Mujer Trans (HaM)', 'Hombre Trans (MaH)', 'Genderqueer', 'No Binario'],
+  estado: [
+    'Amazonas', 'Anzoátegui', 'Apure', 'Aragua', 'Barinas', 'Bolívar', 'Carabobo', 'Cojedes',
+    'Delta Amacuro', 'Distrito Capital', 'Falcón', 'Guárico', 'La Guaira', 'Lara', 'Mérida',
+    'Miranda', 'Monagas', 'Nueva Esparta', 'Portuguesa', 'Sucre', 'Táchira', 'Trujillo',
+    'Yaracuy', 'Zulia', 'Fuera de Venezuela'
+  ],
+  expectativas: [
+    'Sólo atención Psicológica',
+    'Tratamiento de Reemplazo Hormonal (TRH)',
+    'Transición quirúrgica',
+    'Todas las anteriores'
+  ],
+  expectativasQuirurgicas: ['Transición quirúrgica', 'Todas las anteriores'],
+  intervenciones: ['Facial', 'Corporal', 'Genital', 'Todas las anteriores'],
+  parentesco: ['Madre', 'Padre', 'Representante legal', 'Otro familiar'],
+  siNo: ['Sí', 'No'],
+  acompanamientoSi: 'Sí, con mi representante',
+  acompanamientoNo: 'No, por mi cuenta',
+};
 
 // Datos que se guardan como texto para que la hoja no los convierta en número
 // (si no, "0412 1234567" pierde el 0 inicial y "0000000000" queda como 0)
@@ -81,19 +109,40 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
-    const datos = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const raw = (e && e.postData && e.postData.contents) || '';
+    if (raw.length > MAX_PAYLOAD_BYTES) return respuesta({ ok: false, error: 'solicitud demasiado grande' });
+
+    const datos = JSON.parse(raw || '{}');
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+      return respuesta({ ok: false, error: 'formato inválido' });
+    }
 
     // Campo trampa para bots: las personas no lo ven ni lo llenan
     if (datos.sitioWeb) return respuesta({ ok: true });
 
+    // Protección contra ráfagas automatizadas
+    if (!limiteGlobal()) return respuesta({ ok: false, error: 'demasiados intentos' });
+
     // Acceso de quien ya tiene registro: correo + últimos 4 dígitos del teléfono
     if (datos.accion === 'verificar') {
-      if (!limiteDeIntentos(datos.correo)) return respuesta({ ok: false, error: 'demasiados intentos' });
-      const tel4 = String(datos.telefono4 || '').replace(/\D/g, '').slice(-4);
-      return respuesta({ ok: true, registrado: buscarRegistro(datos.correo, tel4).completo });
+      const correoVer = String(datos.correo || '').trim().toLowerCase();
+      const tel4 = String(datos.telefono4 || '').replace(/\D/g, '');
+      if (!esCorreoValido(correoVer) || !/^\d{4}$/.test(tel4)) {
+        return respuesta({ ok: false, error: 'datos inválidos' });
+      }
+      if (!limiteDeIntentos('v', correoVer, MAX_INTENTOS_POR_HORA)) {
+        return respuesta({ ok: false, error: 'demasiados intentos' });
+      }
+      return respuesta({ ok: true, registrado: buscarRegistro(correoVer, tel4).completo });
     }
 
-    if (!datos.nombre || !datos.correo) return respuesta({ ok: false, error: 'faltan datos' });
+    // Validación estricta del registro en servidor (incluye edad, LOPNNA, representante y listas blancas)
+    const errorValidacion = validarYNormalizarRegistro(datos);
+    if (errorValidacion) return respuesta({ ok: false, error: errorValidacion });
+
+    if (!limiteDeIntentos('r', datos.correo, MAX_REGISTROS_POR_HORA)) {
+      return respuesta({ ok: false, error: 'demasiados intentos' });
+    }
 
     // Un registro por persona
     const previo = buscarRegistro(datos.correo, ultimos4(datos.telefono), true);
@@ -131,15 +180,14 @@ function doPost(e) {
       }
     }
 
-    // El aviso es opcional: si falla (p. ej. por el límite diario de correos de Google), el registro
-    // ya está guardado y se responde ok. Si no, la persona reintentaría y quedaría duplicado.
+    // El aviso es opcional y NO incluye datos personales en asunto o cuerpo.
     if (CORREO_AVISO) {
       try {
         MailApp.sendEmail({
           to: CORREO_AVISO,
-          subject: 'Nuevo registro en la web: ' + limpiar(datos.nombre),
-          body: 'Hay un registro nuevo en la web de la Fundación Unitrans.\n\n' +
-            'Revísalo en la hoja "' + HOJA + '":\n' + libro.getUrl(),
+          subject: 'Nuevo registro recibido en la web de Unitrans',
+          body: 'Se guardó un nuevo registro en la web de la Fundación Unitrans.\n\n' +
+            'Consúltalo en la hoja privada "' + HOJA + '":\n' + libro.getUrl(),
         });
       } catch (err) {
         console.warn('No se pudo enviar el aviso por correo: ' + err);
@@ -147,10 +195,126 @@ function doPost(e) {
     }
     return respuesta({ ok: true, hojaFormulario: copiaFormulario });
   } catch (err) {
-    return respuesta({ ok: false, error: String(err) });
+    return respuesta({ ok: false, error: 'error interno' });
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- Validación estricta en servidor ---------- */
+
+function esCorreoValido(c) {
+  return typeof c === 'string' && c.length >= 5 && c.length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(c);
+}
+
+function textoPlano(v, maxLen) {
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/[\x00-\x1F\x7F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen || 150);
+}
+
+function calcularEdad(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return null;
+  const p = iso.split('-').map(Number);
+  const fecha = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  if (fecha.getUTCFullYear() !== p[0] || fecha.getUTCMonth() !== p[1] - 1 || fecha.getUTCDate() !== p[2]) return null;
+  const hoy = new Date();
+  let e = hoy.getFullYear() - p[0];
+  if (hoy.getMonth() + 1 < p[1] || (hoy.getMonth() + 1 === p[1] && hoy.getDate() < p[2])) e--;
+  return e >= 0 && e < 120 ? e : null;
+}
+
+function validarYNormalizarRegistro(datos) {
+  if (datos._t !== undefined) {
+    const t = Number(datos._t);
+    if (!Number.isFinite(t) || t < 1000) return 'envío demasiado rápido';
+  }
+
+  datos.correo = textoPlano(datos.correo, 254).toLowerCase();
+  datos.nombre = textoPlano(datos.nombre, 120);
+  datos.apellidos = textoPlano(datos.apellidos, 120);
+  datos.fechaNacimiento = textoPlano(datos.fechaNacimiento, 10);
+  datos.telefono = textoPlano(datos.telefono, 30);
+  datos.sexoAsignado = textoPlano(datos.sexoAsignado, 40);
+  datos.identidad = textoPlano(datos.identidad, 60);
+  datos.estado = textoPlano(datos.estado, 60);
+  datos.expectativas = textoPlano(datos.expectativas, 80);
+  datos.intervenciones = textoPlano(datos.intervenciones, 40);
+  datos.consentimiento = textoPlano(datos.consentimiento, 20);
+
+  if (!esCorreoValido(datos.correo)) return 'correo inválido';
+  if (!datos.nombre || !datos.apellidos) return 'faltan nombre o apellidos';
+  if (datos.consentimiento !== 'Acepto') return 'falta consentimiento';
+
+  const edadCalc = calcularEdad(datos.fechaNacimiento);
+  if (edadCalc === null) return 'fecha de nacimiento inválida';
+  datos.edad = String(edadCalc);
+
+  const digitosTel = datos.telefono.replace(/\D/g, '');
+  if (digitosTel.length < 10 || digitosTel.length > 18) return 'teléfono inválido';
+
+  if (OPCIONES_VALIDAS.sexoAsignado.indexOf(datos.sexoAsignado) === -1) return 'sexo asignado inválido';
+  if (OPCIONES_VALIDAS.identidad.indexOf(datos.identidad) === -1) return 'identidad inválida';
+  if (OPCIONES_VALIDAS.estado.indexOf(datos.estado) === -1) return 'estado inválido';
+  if (OPCIONES_VALIDAS.expectativas.indexOf(datos.expectativas) === -1) return 'expectativas inválidas';
+
+  if (OPCIONES_VALIDAS.expectativasQuirurgicas.indexOf(datos.expectativas) > -1) {
+    if (OPCIONES_VALIDAS.intervenciones.indexOf(datos.intervenciones) === -1) return 'intervenciones inválidas';
+  } else {
+    datos.intervenciones = '';
+  }
+
+  const menor14 = edadCalc < 14;
+  const adolescente = edadCalc >= 14 && edadCalc < 18;
+  const menor = menor14 || adolescente;
+
+  if (menor) {
+    datos.lopnna = textoPlano(datos.lopnna, 10);
+    if (OPCIONES_VALIDAS.siNo.indexOf(datos.lopnna) === -1) return 'falta confirmación LOPNNA';
+  } else {
+    datos.lopnna = '';
+  }
+
+  if (menor14) {
+    datos.acompanamiento = OPCIONES_VALIDAS.acompanamientoSi;
+  } else if (adolescente) {
+    datos.acompanamiento = textoPlano(datos.acompanamiento, 50);
+    if (datos.acompanamiento !== OPCIONES_VALIDAS.acompanamientoSi &&
+        datos.acompanamiento !== OPCIONES_VALIDAS.acompanamientoNo) {
+      return 'falta opción de acompañamiento';
+    }
+  } else {
+    datos.acompanamiento = '';
+  }
+
+  const conRep = menor14 || (adolescente && datos.acompanamiento === OPCIONES_VALIDAS.acompanamientoSi);
+  if (conRep) {
+    datos.representanteNombre = textoPlano(datos.representanteNombre, 120);
+    datos.representanteParentesco = textoPlano(datos.representanteParentesco, 40);
+    datos.representanteCedula = textoPlano(datos.representanteCedula, 20);
+    datos.representanteTelefono = textoPlano(datos.representanteTelefono, 30);
+    datos.representanteCorreo = textoPlano(datos.representanteCorreo, 254).toLowerCase();
+    datos.representanteAutoriza = textoPlano(datos.representanteAutoriza, 10);
+
+    if (!datos.representanteNombre) return 'falta nombre del representante';
+    if (OPCIONES_VALIDAS.parentesco.indexOf(datos.representanteParentesco) === -1) return 'parentesco inválido';
+    if (datos.representanteCedula.replace(/\D/g, '').length < 6) return 'cédula de representante inválida';
+    const repTelDig = datos.representanteTelefono.replace(/\D/g, '');
+    if (repTelDig.length < 10 || repTelDig.length > 18) return 'teléfono de representante inválido';
+    if (datos.representanteCorreo && !esCorreoValido(datos.representanteCorreo)) return 'correo de representante inválido';
+    if (datos.representanteAutoriza !== 'Sí') return 'falta autorización del representante';
+  } else {
+    datos.representanteNombre = '';
+    datos.representanteParentesco = '';
+    datos.representanteCedula = '';
+    datos.representanteTelefono = '';
+    datos.representanteCorreo = '';
+    datos.representanteAutoriza = '';
+  }
+
+  return '';
 }
 
 // Columnas de la hoja del formulario → dato de la web. Se reconocen por el título (sin tildes ni mayúsculas);
@@ -253,22 +417,31 @@ function buscarRegistro(correo, tel4, soloDondeGuarda) {
   return resultado;
 }
 
-function limiteDeIntentos(correo) {
+function limiteGlobal() {
   const cache = CacheService.getScriptCache();
-  const clave = 'v:' + Utilities.base64EncodeWebSafe(
+  const minuto = Math.floor(Date.now() / 60000);
+  const clave = 'g:' + minuto;
+  const total = Number(cache.get(clave) || 0) + 1;
+  cache.put(clave, String(total), 120);
+  return total <= MAX_PETICIONES_GLOBAL_MIN;
+}
+
+function limiteDeIntentos(prefijo, correo, max) {
+  const cache = CacheService.getScriptCache();
+  const clave = prefijo + ':' + Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(correo || '').trim().toLowerCase()));
   const intentos = Number(cache.get(clave) || 0) + 1;
   cache.put(clave, String(intentos), 3600);
-  return intentos <= MAX_INTENTOS_POR_HORA;
+  return intentos <= max;
 }
 
-// Texto plano, máximo 500 caracteres, y sin fórmulas (evita que una respuesta como "=..." se ejecute en la hoja).
+// Texto plano, máximo 500 caracteres, sin caracteres de control ni fórmulas (Formula / CSV Injection).
 // comoTexto: el apóstrofo inicial hace que la hoja lo guarde tal cual (no se ve en la celda).
 function limpiar(valor, comoTexto) {
   if (valor === undefined || valor === null) return '';
   let texto = Array.isArray(valor) ? valor.join(', ') : String(valor);
-  texto = texto.slice(0, 500).trim();
-  return texto && (comoTexto || /^[=+\-@]/.test(texto)) ? "'" + texto : texto;
+  texto = texto.replace(/[\x00-\x1F\x7F]/g, ' ').slice(0, 500).trim();
+  return texto && (comoTexto || /^\s*[=+\-@\t\r]/.test(texto)) ? "'" + texto : texto;
 }
 
 function respuesta(obj) {

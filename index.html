@@ -16,20 +16,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <!-- Vercel Web Analytics y Speed Insights (sin cookies; se activan en el panel de Vercel) -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-  </script>
+  <script src="analytics-init.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
   <script src="registro-config.js"></script>
-  <script>
-    (function () {
-      var c = window.UNITRANS_REGISTRO, r = null;
-      try { r = localStorage.getItem('unitrans-registro'); } catch (e) {}
-      if (c && c.activo && !r) document.documentElement.classList.add('reg-locked');
-    })();
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -82,7 +72,7 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top:0" aria-label="Accesos rápidos">
+    <section class="section pt-0" aria-label="Accesos rápidos">
       <div class="container">
         <div class="grid grid--4">
           <a class="card" href="acompanamiento.html#asesoria">
@@ -118,7 +108,7 @@
         <div>
           <span class="eyebrow">Quiénes somos</span>
           <h2 id="about-title">Tu identidad es motivo de celebración</h2>
-          <p class="muted" style="margin-top:16px">Somos una organización establecida en 2018, dedicada a mejorar la calidad de vida de la comunidad LGBTIQ+ a través de programas de atención médica integral y educación sobre diversidad sexual.</p>
+          <p class="muted mt-16">Somos una organización establecida en 2018, dedicada a mejorar la calidad de vida de la comunidad LGBTIQ+ a través de programas de atención médica integral y educación sobre diversidad sexual.</p>
           <p class="muted">Sabemos que el camino de la transición puede generar dudas y que encontrar atención médica respetuosa y especializada en Venezuela no siempre es fácil. Por eso estamos aquí: desde el primer momento en que buscas información hasta el día en que decides iniciar una terapia hormonal o una cirugía, queremos que sientas seguridad, tengas información clara y estés en control de tu propia historia.</p>
           <ul class="facts" role="list" aria-label="Datos clave">
             <li>Desde 2018</li>
@@ -136,16 +126,16 @@
     <section class="section section--pink" aria-labelledby="advisory-title">
       <div class="container advisory">
         <div>
-          <span class="eyebrow" style="background:#fff">Atención personalizada</span>
+          <span class="eyebrow eyebrow--white">Atención personalizada</span>
           <h2 id="advisory-title">Asesoría y acompañamiento: te explicamos cada paso</h2>
-          <p style="margin-top:14px">Un espacio uno a uno con David Pinto, hombre trans con 8 años en este camino y director de la Fundación. Es para quienes quieren evitar pérdidas de tiempo y confusiones con el protocolo, o simplemente necesitan que alguien les tienda la mano.</p>
+          <p class="mt-14">Un espacio uno a uno con David Pinto, hombre trans con 8 años en este camino y director de la Fundación. Es para quienes quieren evitar pérdidas de tiempo y confusiones con el protocolo, o simplemente necesitan que alguien les tienda la mano.</p>
           <div class="hero__actions">
-            <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir mi asesoría por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir mi asesoría por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
             <a class="btn btn-outline" href="acompanamiento.html#asesoria">Cómo funciona</a>
           </div>
         </div>
         <div class="card">
-          <div class="advisory__person"><span class="avatar" style="background:var(--brand-blue)" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span><div><strong>David Pinto</strong><p class="small muted">Asesoría y acompañamiento</p></div></div>
+          <div class="advisory__person"><span class="avatar avatar--blue" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span><div><strong>David Pinto</strong><p class="small muted">Asesoría y acompañamiento</p></div></div>
           <h3>¿Qué incluye?</h3>
           <ul class="checklist"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Una primera conversación de 60 minutos.</strong> Para entender qué necesitas y por dónde empezar.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Información clara sobre lo legal, lo médico y lo social.</strong> Basada en la experiencia propia como persona trans y director de la Fundación.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Tips y recursos útiles.</strong> Lo que se ha ido recogiendo en estos años de camino.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Un espacio sin juicios.</strong> Para preguntar todo eso que no sabes a quién preguntarle.</span></li></ul>
           <p class="small muted">Modalidad online · Costo: consultar por Telegram</p>
@@ -276,12 +266,12 @@
         <h2 id="mv-title" class="visually-hidden">Misión y visión</h2>
         <div class="mv">
           <article class="mv__item mv__item--mission">
-            <span class="eyebrow" style="background:#fff">Misión</span>
+            <span class="eyebrow eyebrow--white">Misión</span>
             <h3>Mejorar la calidad de vida de la comunidad LGBTIQ+</h3>
             <p>A través de atención médica integral y educación sobre diversidad sexual, en un ambiente inclusivo y respetuoso que sigue los protocolos de la WPATH. Trabajamos para garantizar el derecho a la salud sexual e integral y la igualdad de derechos.</p>
           </article>
           <article class="mv__item mv__item--vision">
-            <span class="eyebrow" style="background:#fff">Visión</span>
+            <span class="eyebrow eyebrow--white">Visión</span>
             <h3>Ser referencia nacional e internacional</h3>
             <p>Ser un centro de referencia nacional e internacional en atención médica integral para personas trans, reconocido por la excelencia en el servicio, el compromiso con la inclusión y la labor educativa en diversidad sexual.</p>
           </article>
@@ -292,7 +282,7 @@
     <section class="section section--pink" aria-labelledby="audience-title">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow" style="background:#fff">Público</span>
+          <span class="eyebrow eyebrow--white">Público</span>
           <h2 id="audience-title">¿A quién acompañamos?</h2>
         </div>
         <div class="grid grid--3">
@@ -359,7 +349,7 @@
             <p>Comparte información médica solo por canales oficiales. La confidencialidad es lo más importante.</p>
           </article>
         </div>
-        <div class="notice" style="margin-top:32px" role="note">
+        <div class="notice mt-32" role="note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
           <div>
             <p><strong>Importante:</strong> el aval psicológico es requisito para TRH o cirugía (mínimo 4 sesiones).</p>
@@ -373,7 +363,7 @@
         <div class="cta">
           <h2 id="cta-title">No tienes que tener todas las respuestas</h2>
           <p>Empezar es tan simple como contarnos un poco de ti. El primer paso es la historia clínica; desde ahí te acompañamos.</p>
-          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdtpMTkAnMtqpmvA0tcirgAL3okOtXZBCxzfw0XreKmvx6rZQ/viewform" target="_blank" rel="noopener" data-hc-link="contacto.html#registro">Quiero empezar mi historia clínica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdtpMTkAnMtqpmvA0tcirgAL3okOtXZBCxzfw0XreKmvx6rZQ/viewform" target="_blank" rel="noopener noreferrer" data-hc-link="contacto.html#registro">Quiero empezar mi historia clínica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
         </div>
       </div>
     </section>
@@ -389,9 +379,9 @@
         <div>
           <h2 class="footer__title">Síguenos</h2>
           <ul class="footer__links">
-            <li><a href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@FundacionUnitrans</a></li>
-            <li><a href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram</a></li>
-            <li><a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Canal de WhatsApp</a></li>
+            <li><a href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@FundacionUnitrans</a></li>
+            <li><a href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram</a></li>
+            <li><a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Canal de WhatsApp</a></li>
           </ul>
         </div>
         <div>

@@ -34,12 +34,24 @@ const motivo = (err) => [err.message, err.cause?.code, err.cause?.message].filte
 // Una lectura se acepta solo si, en USD, queda dentro de este factor del precio de referencia.
 const MARGEN = 4;
 
+function validarUrlExterna(url) {
+  const u = new URL(url);
+  if (u.protocol !== 'https:') throw new Error(`protocolo no permitido: ${u.protocol}`);
+  const h = u.hostname.toLowerCase();
+  if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.)/.test(h)) {
+    throw new Error(`host privado no permitido: ${h}`);
+  }
+  return u.href;
+}
+
 async function get(url, { json = false } = {}) {
-  const res = await fetch(url, {
+  const urlSegura = validarUrlExterna(url);
+  const res = await fetch(urlSegura, {
     headers: { ...HEADERS, Accept: json ? 'application/json' : 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' },
     signal: AbortSignal.timeout(25000),
     redirect: 'follow',
   });
+  if (res.url) validarUrlExterna(res.url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return json ? res.json() : res.text();
 }

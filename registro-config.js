@@ -75,3 +75,16 @@ window.UNITRANS_REGISTRO = {
     acompanamientoNo: 'No, por mi cuenta'
   }
 };
+
+/* Aplicar bloqueo visual antes del primer pintado y congelar configuración en memoria */
+(function () {
+  var congelar = function (obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    Object.keys(obj).forEach(function (k) { congelar(obj[k]); });
+    return Object.freeze(obj);
+  };
+  var c = congelar(window.UNITRANS_REGISTRO);
+  var r = null;
+  try { r = localStorage.getItem('unitrans-registro'); } catch (e) {}
+  if (c && c.activo && !r) document.documentElement.classList.add('reg-locked');
+})();

@@ -16,20 +16,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <!-- Vercel Web Analytics y Speed Insights (sin cookies; se activan en el panel de Vercel) -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-  </script>
+  <script src="analytics-init.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
   <script src="registro-config.js"></script>
-  <script>
-    (function () {
-      var c = window.UNITRANS_REGISTRO, r = null;
-      try { r = localStorage.getItem('unitrans-registro'); } catch (e) {}
-      if (c && c.activo && !r) document.documentElement.classList.add('reg-locked');
-    })();
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -63,7 +53,7 @@
       </div>
     </section>
 
-    <section class="section" style="padding-block:0 8px" aria-label="Aviso importante">
+    <section class="section py-notice" aria-label="Aviso importante">
       <div class="container">
         <div class="notice" role="note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
@@ -84,7 +74,7 @@
         </div>
         <div class="advisory">
           <article class="card advisory__profile">
-            <span class="avatar" style="background:var(--brand-blue)" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--blue" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>David Pinto</h3>
             <p class="profile__role">Asesoría y acompañamiento · Director de la Fundación</p>
             <p class="profile__bio">“Soy hombre trans y llevo 8 años en este camino. Hoy te ofrezco lo que a mí me hubiera gustado tener al empezar: claridad, herramientas y una conversación honesta, con experiencia y sin rodeos.”</p>
@@ -98,7 +88,7 @@
           <div>
             <h3 class="advisory__steps-title">Así funciona, paso a paso</h3>
             <ol class="steps"><li><span class="steps__num" aria-hidden="true">1</span><div><strong>Escríbenos por Telegram</strong><p>Cuéntanos brevemente qué buscas y coordinamos tu primera conversación.</p></div></li><li><span class="steps__num" aria-hidden="true">2</span><div><strong>Primera conversación (60 minutos)</strong><p>Entendemos qué necesitas, en qué punto estás y por dónde empezar.</p></div></li><li><span class="steps__num" aria-hidden="true">3</span><div><strong>Tu mapa, paso a paso</strong><p>Te explicamos la ruta completa: historia clínica, aval psicológico, laboratorios, terapia hormonal y, si es parte de tu camino, cirugía. También lo legal y lo social.</p></div></li><li><span class="steps__num" aria-hidden="true">4</span><div><strong>Te conectamos con la red</strong><p>Te orientamos hacia la persona especialista adecuada y te compartimos tips y recursos útiles.</p></div></li><li><span class="steps__num" aria-hidden="true">5</span><div><strong>Sigues teniendo con quién hablar</strong><p>Un espacio sin juicios para preguntar lo que vaya surgiendo en el camino.</p></div></li></ol>
-            <div class="section__foot"><a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir mi asesoría por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div>
+            <div class="section__foot"><a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir mi asesoría por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div>
           </div>
         </div>
       </div>
@@ -122,7 +112,7 @@
               <div data-privado><dt>Costo</dt><dd>Consultar por Telegram</dd></div>
               <div data-candado><dt>Costo</dt><dd><a href="contacto.html#registro">Regístrate para verlo</a></dd></div>
             </dl>
-            <a class="btn btn-outline" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Escribir por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Escribir por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
           <article class="card">
             <span class="card__icon card__icon--pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-10.8 6.7L4 19.5l1.3-4.4A7.5 7.5 0 1 1 20 11.5z"/><path d="M12 14.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/></svg></span>
@@ -234,19 +224,19 @@
         </div>
         <div class="grid grid--3">
           <article class="card profile">
-            <span class="avatar" style="background:#6769BE" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--blue" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>David Pinto</h3>
             <p class="profile__role">Asesoría y acompañamiento</p>
             <p class="profile__bio">“Soy hombre trans y llevo 8 años en este camino. Hoy te ofrezco lo que a mí me hubiera gustado tener al empezar: claridad, herramientas y una conversación honesta, con experiencia y sin rodeos.”</p>
             <dl class="service-meta" data-privado><div><dt>Modalidad</dt><dd>Online</dd></div><div><dt>Costo</dt><dd>Consultar por Telegram</dd></div></dl>
             <div class="lock-note" data-candado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg><span>Costos y contacto disponibles al <a href="contacto.html#registro">registrarte</a>. ¿Ya te registraste? <a href="contacto.html#acceso">Entra aquí</a>.</span></div>
 
-            <div class="profile__contacts"><a class="btn btn-outline" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div>
+            <div class="profile__contacts"><a class="btn btn-outline" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div>
           </article>
           <!-- CAMILA DE VACACIONES: hasta el 15 de enero de 2027 solo se ve su nombre y "Coordinadora de Psicología Unitrans".
                Desde el 16 de enero, main.js muestra sola su ficha completa (atributos data-hasta y data-desde). -->
           <article class="card profile" data-especialidad="psicologia">
-            <span class="avatar" style="background:#B23A57" aria-hidden="true"><span class="avatar__initials">CK</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_2.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--berry" aria-hidden="true"><span class="avatar__initials">CK</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_2.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Lic. Camila Khatcherian</h3>
             <p class="profile__role" data-hasta="2027-01-15">Coordinadora de Psicología Unitrans</p>
             <p class="profile__role" data-desde="2027-01-16" hidden>Psicoterapias, consultas e informe</p>
@@ -258,7 +248,7 @@
             <div class="profile__contacts" data-desde="2027-01-16" hidden><a class="btn btn-outline" href="tel:+584123967691" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+58 412-3967691</a></div>
           </article>
           <article class="card profile" data-especialidad="psicologia">
-            <span class="avatar" style="background:#4F51A3" aria-hidden="true"><span class="avatar__initials">TM</span><img src="assets/equipo/thaimi-marcano.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--blue-dark" aria-hidden="true"><span class="avatar__initials">TM</span><img src="assets/equipo/thaimi-marcano.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Lcda. Thaimí Marcano</h3>
             <p class="profile__role">Psicoterapias, consultas e informe</p>
             
@@ -268,7 +258,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584129855549" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+58 412-9855549</a></div>
           </article>
           <article class="card profile" data-especialidad="psicologia">
-            <span class="avatar" style="background:#2C7268" aria-hidden="true"><span class="avatar__initials">DS</span><img src="assets/equipo/daniel-steinhold.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--green" aria-hidden="true"><span class="avatar__initials">DS</span><img src="assets/equipo/daniel-steinhold.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Psic. Daniel Steinhold</h3>
             <p class="profile__role">Psicología clínica · niños, adolescentes y adultos</p>
             <p class="profile__bio">“Psicólogo clínico dedicado al trabajo con niños, adolescentes y adultos, con un profundo compromiso hacia las poblaciones vulnerables y minoritarias. Ofrezco un espacio seguro de escucha y de acompañamiento en cada etapa de la vida.”</p>
@@ -278,7 +268,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584120131210" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+58 412-0131210</a></div>
           </article>
           <article class="card profile" data-especialidad="psicologia">
-            <span class="avatar" style="background:#B23A57" aria-hidden="true"><span class="avatar__initials">FB</span><img src="assets/equipo/francys-bigott.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--berry" aria-hidden="true"><span class="avatar__initials">FB</span><img src="assets/equipo/francys-bigott.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Psic. Francys Bigott</h3>
             <p class="profile__role">Psicoterapias, consultas e informe</p>
 
@@ -288,7 +278,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584126464253" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+58 412-6464253</a></div>
           </article>
           <article class="card profile" data-especialidad="psicologia">
-            <span class="avatar" style="background:#6A5F12" aria-hidden="true"><span class="avatar__initials">DS</span><img src="assets/equipo/diego-santoyo.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--olive" aria-hidden="true"><span class="avatar__initials">DS</span><img src="assets/equipo/diego-santoyo.jpg" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Psic. Diego Santoyo</h3>
             <p class="profile__role">Psicoterapias, consultas e informe</p>
 
@@ -298,7 +288,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584142545674" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+58 414-2545674</a></div>
           </article>
           <article class="card profile">
-            <span class="avatar" style="background:#2C7268" aria-hidden="true"><span class="avatar__initials">FG</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_3.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--green" aria-hidden="true"><span class="avatar__initials">FG</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_3.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Dra. Fabiola Galviz</h3>
             <p class="profile__role">Ginecología y Fertilidad</p>
 
@@ -308,7 +298,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584142835278" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Cita previa: +58 414-2835278</a></div>
           </article>
           <article class="card profile">
-            <span class="avatar" style="background:#6A5F12" aria-hidden="true"><span class="avatar__initials">TR</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_8.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--olive" aria-hidden="true"><span class="avatar__initials">TR</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_8.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Dra. Teresa Rossamando</h3>
             <p class="profile__role">Terapia hormonal · mujeres y hombres trans</p>
 
@@ -318,7 +308,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584126382143" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>+58 412-6382143</a></div>
           </article>
           <article class="card profile">
-            <span class="avatar" style="background:#4F51A3" aria-hidden="true"><span class="avatar__initials">DM</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_7.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--blue-dark" aria-hidden="true"><span class="avatar__initials">DM</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_7.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Dra. Dora Millar</h3>
             <p class="profile__role">Terapia hormonal · mujeres y hombres trans</p>
 
@@ -328,7 +318,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584241844084" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>0424-1844084</a><a class="btn btn-outline" href="tel:+582129990375" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>0212-9990375</a></div>
           </article>
           <article class="card profile">
-            <span class="avatar" style="background:#B23A57" aria-hidden="true"><span class="avatar__initials">FS</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_6.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--berry" aria-hidden="true"><span class="avatar__initials">FS</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_6.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Dr. Freddy Salazar</h3>
             <p class="profile__role">Medicina interna · Infectología e ITS · Sexología · Evaluación para terapia hormonal</p>
 
@@ -338,7 +328,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584125418356" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Cita con su asistente, Sr. Luis: 0412-5418356</a></div>
           </article>
           <article class="card profile">
-            <span class="avatar" style="background:#2C7268" aria-hidden="true"><span class="avatar__initials">JB</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_4.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--green" aria-hidden="true"><span class="avatar__initials">JB</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_4.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Dr. Juan Blanco</h3>
             <p class="profile__role">Cirugía</p>
 
@@ -348,7 +338,7 @@
             <div class="profile__contacts"><a class="btn btn-outline" href="tel:+584143112272" data-privado><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Cita previa: +58 414-3112272</a></div>
           </article>
           <article class="card profile">
-            <span class="avatar" style="background:#6A5F12" aria-hidden="true"><span class="avatar__initials">JS</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_9.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
+            <span class="avatar avatar--olive" aria-hidden="true"><span class="avatar__initials">JS</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_9.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span>
             <h3>Lic. Jonah Sira</h3>
             <p class="profile__role">Fisioterapia</p>
             <p class="profile__bio">“Hombre trans, fisioterapeuta y cinturón negro en Karate Do. Ayudo a mis pacientes a mejorar su salud desde un abordaje integral e individualizado.”</p>
@@ -381,16 +371,16 @@
             </table><table class="price-table">
               <caption><span class="product"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/42481.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" data-fallback="remove"><span>Mesigyna (valerato + noretisterona) · 1 ampolla</span></span></caption>
               <thead><tr><th scope="col">Dónde puedes conseguirla</th><th scope="col">Precio</th></tr></thead>
-              <tbody><tr><th scope="row"><a href="https://farmaciabadan.com/4248-estradiol-valerato-noretisterona-estrad-noreti-5mg-50mg-amp-1ml-mesigyna" target="_blank" rel="noopener">Badan<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="mesigyna/badan"><span class="price-usd">$14,13</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/111023674-estradiol--noretisterona-mesigyna-instayect" target="_blank" rel="noopener">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="mesigyna/farmatodo"><span class="price-usd">$17,12</span></td></tr><tr><th scope="row"><a href="https://www.locatel.com.ve/mesigyna_inyectable_11_cc/p" target="_blank" rel="noopener">Locatel<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="mesigyna/locatel"><span class="price-usd">$16,78</span></td></tr></tbody>
+              <tbody><tr><th scope="row"><a href="https://farmaciabadan.com/4248-estradiol-valerato-noretisterona-estrad-noreti-5mg-50mg-amp-1ml-mesigyna" target="_blank" rel="noopener noreferrer">Badan<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="mesigyna/badan"><span class="price-usd">$14,13</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/111023674-estradiol--noretisterona-mesigyna-instayect" target="_blank" rel="noopener noreferrer">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="mesigyna/farmatodo"><span class="price-usd">$17,12</span></td></tr><tr><th scope="row"><a href="https://www.locatel.com.ve/mesigyna_inyectable_11_cc/p" target="_blank" rel="noopener noreferrer">Locatel<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="mesigyna/locatel"><span class="price-usd">$16,78</span></td></tr></tbody>
             </table><table class="price-table">
               <caption><span class="product"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/unnamed.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" data-fallback="remove"><span>Espironolactona 25 mg (bloqueador de testosterona) · 30 tabletas</span></span></caption>
               <thead><tr><th scope="col">Dónde puedes conseguirla</th><th scope="col">Precio</th></tr></thead>
-              <tbody><tr><th scope="row"><a href="https://farmaciabadan.com/8704-espironolactona-espironolactona-25mg-x-30-tab-siegfried" target="_blank" rel="noopener">Badan<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="espironolactona/badan"><span class="price-usd">$7,56</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/115634505-espironolactona-25mg" target="_blank" rel="noopener">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="espironolactona/farmatodo"><span class="price-usd">$9,01</span></td></tr><tr><th scope="row"><a href="https://www.locatel.com.ve/siefried_espironolactona_25mg_x_30_tabletas/p" target="_blank" rel="noopener">Locatel<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="espironolactona/locatel"><span class="price-usd">$7,60</span></td></tr></tbody>
+              <tbody><tr><th scope="row"><a href="https://farmaciabadan.com/8704-espironolactona-espironolactona-25mg-x-30-tab-siegfried" target="_blank" rel="noopener noreferrer">Badan<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="espironolactona/badan"><span class="price-usd">$7,56</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/115634505-espironolactona-25mg" target="_blank" rel="noopener noreferrer">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="espironolactona/farmatodo"><span class="price-usd">$9,01</span></td></tr><tr><th scope="row"><a href="https://www.locatel.com.ve/siefried_espironolactona_25mg_x_30_tabletas/p" target="_blank" rel="noopener noreferrer">Locatel<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="espironolactona/locatel"><span class="price-usd">$7,60</span></td></tr></tbody>
             </table></div>
             <div class="lock-box" data-candado>
               <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span>
               <div><strong>Precios del día en Bs y divisas</strong><p>Regístrate para ver dónde comprar y cuánto cuesta hoy, con la tasa oficial del BCV.</p>
-              <div class="hero__actions" style="margin-top:0"><a class="btn btn-primary" href="contacto.html#registro">Registrarme</a><a class="btn btn-outline" href="contacto.html#acceso">Ya me registré</a></div></div>
+              <div class="hero__actions mt-0"><a class="btn btn-primary" href="contacto.html#registro">Registrarme</a><a class="btn btn-outline" href="contacto.html#acceso">Ya me registré</a></div></div>
             </div>
           </article>
           <article class="card hrt__col">
@@ -400,27 +390,27 @@
             <div data-privado><table class="price-table">
               <caption><span class="product"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/enanbolic10amp250mgenantatodetestosterona250mg.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" data-fallback="remove"><span>Enanbolic (enantato de testosterona 250 mg) · Caja de 10 ampollas</span></span></caption>
               <thead><tr><th scope="col">Dónde puedes conseguirla</th><th scope="col">Precio</th></tr></thead>
-              <tbody><tr><th scope="row">Divacún (envíos nacionales)</th><td data-precio="enanbolic/divacun"><span class="price-usd">$85,00</span> <span class="price-unit">por caja</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/116405721-enanbolic-250mg-10ampollas-enantato-de-testosterona-cooper-pharma" target="_blank" rel="noopener">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="enanbolic/farmatodo"><span class="price-usd">$64,18</span> <span class="price-unit">por caja</span></td></tr><tr><th scope="row"><a href="https://suplementosvenezuela.com/products/enanbolic-10-amp" target="_blank" rel="noopener">Suplementos Venezuela<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="enanbolic/suplementos"><span class="price-usd">€95,00</span> <span class="price-unit">por caja</span></td></tr><tr><th scope="row"><a href="https://farmaciabadan.com/6972-testosterona-testosterona-enantato-250mg-ml-enanbolic" target="_blank" rel="noopener">BADAN<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="enanbolic/badan"><span class="price-usd">$6,63</span> <span class="price-unit">por ampolla</span></td></tr></tbody>
+              <tbody><tr><th scope="row">Divacún (envíos nacionales)</th><td data-precio="enanbolic/divacun"><span class="price-usd">$85,00</span> <span class="price-unit">por caja</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/116405721-enanbolic-250mg-10ampollas-enantato-de-testosterona-cooper-pharma" target="_blank" rel="noopener noreferrer">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="enanbolic/farmatodo"><span class="price-usd">$64,18</span> <span class="price-unit">por caja</span></td></tr><tr><th scope="row"><a href="https://suplementosvenezuela.com/products/enanbolic-10-amp" target="_blank" rel="noopener noreferrer">Suplementos Venezuela<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="enanbolic/suplementos"><span class="price-usd">€95,00</span> <span class="price-unit">por caja</span></td></tr><tr><th scope="row"><a href="https://farmaciabadan.com/6972-testosterona-testosterona-enantato-250mg-ml-enanbolic" target="_blank" rel="noopener noreferrer">BADAN<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="enanbolic/badan"><span class="price-usd">$6,63</span> <span class="price-unit">por ampolla</span></td></tr></tbody>
             </table><table class="price-table">
               <caption><span class="product"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/57841.jpg" alt="" width="56" height="56" loading="lazy" decoding="async" data-fallback="remove"><span>Testobolic (undecanoato de testosterona 1000 mg), similar a Nebido · 1 ampolla</span></span></caption>
               <thead><tr><th scope="col">Dónde puedes conseguirla</th><th scope="col">Precio</th></tr></thead>
-              <tbody><tr><th scope="row">Divacún (envíos nacionales)</th><td data-precio="testobolic/divacun"><span class="price-usd">$103,00</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/114561439-testosterona-testobolic-1000mg-4ml-solucion-inyectable-cooper-pharma-limited" target="_blank" rel="noopener">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="testobolic/farmatodo"><span class="price-usd">$83,47</span></td></tr><tr><th scope="row"><a href="https://suplementosvenezuela.com/products/testobolic-nebido-undecanoate-testosterone-1-000mg" target="_blank" rel="noopener">Suplementos Venezuela<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="testobolic/suplementos"><span class="price-usd">€110,00</span></td></tr><tr><th scope="row"><a href="https://farmaciabadan.com/5784-testosterona-testostero-undecanoato-1g-4ml-testobolic" target="_blank" rel="noopener">BADAN<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="testobolic/badan"><span class="price-usd">$85,80</span></td></tr></tbody>
+              <tbody><tr><th scope="row">Divacún (envíos nacionales)</th><td data-precio="testobolic/divacun"><span class="price-usd">$103,00</span></td></tr><tr><th scope="row"><a href="https://www.farmatodo.com.ve/producto/114561439-testosterona-testobolic-1000mg-4ml-solucion-inyectable-cooper-pharma-limited" target="_blank" rel="noopener noreferrer">Farmatodo<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="testobolic/farmatodo"><span class="price-usd">$83,47</span></td></tr><tr><th scope="row"><a href="https://suplementosvenezuela.com/products/testobolic-nebido-undecanoate-testosterone-1-000mg" target="_blank" rel="noopener noreferrer">Suplementos Venezuela<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="testobolic/suplementos"><span class="price-usd">€110,00</span></td></tr><tr><th scope="row"><a href="https://farmaciabadan.com/5784-testosterona-testostero-undecanoato-1g-4ml-testobolic" target="_blank" rel="noopener noreferrer">BADAN<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></th><td data-precio="testobolic/badan"><span class="price-usd">$85,80</span></td></tr></tbody>
             </table></div>
             <div class="lock-box" data-candado>
               <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span>
               <div><strong>Precios del día en Bs y divisas</strong><p>Regístrate para ver dónde comprar y cuánto cuesta hoy, con la tasa oficial del BCV.</p>
-              <div class="hero__actions" style="margin-top:0"><a class="btn btn-primary" href="contacto.html#registro">Registrarme</a><a class="btn btn-outline" href="contacto.html#acceso">Ya me registré</a></div></div>
+              <div class="hero__actions mt-0"><a class="btn btn-primary" href="contacto.html#registro">Registrarme</a><a class="btn btn-outline" href="contacto.html#acceso">Ya me registré</a></div></div>
             </div>
           </article>
         </div>
-        <div class="notice" style="margin-top:24px" role="note">
+        <div class="notice mt-24" role="note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
           <div>
-            <p><strong>Precios actualizados cada día</strong> desde la web de cada farmacia, con la tasa oficial del BCV para el monto en bolívares. Toca el nombre de la farmacia para verlo en su página. Divacún y PLAFAM muestran el precio de referencia de nuestros correos. Un asterisco (*) indica el último precio verificado, porque la tienda no respondió en la última consulta. Confirma siempre el monto al comprar; las novedades se publican en nuestro <a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener">canal de WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>.</p>
+            <p><strong>Precios actualizados cada día</strong> desde la web de cada farmacia, con la tasa oficial del BCV para el monto en bolívares. Toca el nombre de la farmacia para verlo en su página. Divacún y PLAFAM muestran el precio de referencia de nuestros correos. Un asterisco (*) indica el último precio verificado, porque la tienda no respondió en la última consulta. Confirma siempre el monto al comprar; las novedades se publican en nuestro <a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener noreferrer">canal de WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>.</p>
             <p>El aval del Dr. Freddy Salazar no está autorizado para el convenio de terapia hormonal de mujeres trans.</p>
           </div>
         </div>
-        <div class="section__foot"><a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Solicitar cita para mis hormonas<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div>
+        <div class="section__foot"><a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Solicitar cita para mis hormonas<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div>
       </div>
     </section>
 
@@ -435,11 +425,11 @@
             <div class="logo-strip" aria-hidden="true"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/recurso_11vihvos_1.png" alt="" loading="lazy" decoding="async" data-fallback="remove"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/recurso_2pp_1.png" alt="" loading="lazy" decoding="async" data-fallback="remove"></div>
             <h3>VIHvos + CEBLAB o ELVILAB</h3>
             <p>Para acceder a la tarifa preferencial sigue estos 3 pasos:</p>
-            <ol class="steps steps--compact"><li><span class="steps__num" aria-hidden="true">1</span><div><strong>Agenda una cita gratuita con VIHvos</strong><p>A través de <a href="https://vihvosapp.com/ingreso" target="_blank" rel="noopener">su web<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></p></div></li><li><span class="steps__num" aria-hidden="true">2</span><div><strong>Recibe tu orden médica</strong><p>Te evalúan y te dan el récipe con su sello.</p></div></li><li><span class="steps__num" aria-hidden="true">3</span><div><strong>Preséntala en CEBLAB o ELVILAB</strong><p>Y pagas la tarifa preferencial.</p></div></li></ol>
+            <ol class="steps steps--compact"><li><span class="steps__num" aria-hidden="true">1</span><div><strong>Agenda una cita gratuita con VIHvos</strong><p>A través de <a href="https://vihvosapp.com/ingreso" target="_blank" rel="noopener noreferrer">su web<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></p></div></li><li><span class="steps__num" aria-hidden="true">2</span><div><strong>Recibe tu orden médica</strong><p>Te evalúan y te dan el récipe con su sello.</p></div></li><li><span class="steps__num" aria-hidden="true">3</span><div><strong>Preséntala en CEBLAB o ELVILAB</strong><p>Y pagas la tarifa preferencial.</p></div></li></ol>
             <p class="small"><strong>VIHvos también ofrece gratis:</strong> prueba rápida de VIH y sífilis, tratamiento para sífilis, PrEP, atención psicosocial y kits de prevención, en un ambiente seguro, confidencial y libre de discriminación.</p>
             <div class="card-actions">
-              <a class="btn btn-primary" href="https://vihvosapp.com/ingreso" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Agendar cita en VIHvos<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
-              <a class="btn btn-outline" href="https://www.instagram.com/ppfoundationve/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@PPFoundationVE<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+              <a class="btn btn-primary" href="https://vihvosapp.com/ingreso" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Agendar cita en VIHvos<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+              <a class="btn btn-outline" href="https://www.instagram.com/ppfoundationve/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@PPFoundationVE<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
             </div>
           </article>
           <article class="card">
@@ -450,14 +440,14 @@
               <div><dt>Horario</dt><dd>Lunes a viernes, 8:00 am a 5:00 pm</dd></div>
               <div><dt>Contacto</dt><dd>0414-7272111</dd></div>
             </dl>
-            <a class="btn btn-outline" href="https://wa.me/584147272111" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Escribir por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://wa.me/584147272111" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Escribir por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
           <article class="card">
             <div class="logo-strip" aria-hidden="true"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/images.png" alt="" loading="lazy" decoding="async" data-fallback="remove"></div>
             <h3>Laboratorio PLAFAM</h3>
             <p>Atención por orden de llegada: entregan 20 números cada mañana, de lunes a viernes. Los exámenes son pagos; las tarifas están en la web de PLAFAM, pestaña Laboratorio.</p>
             <p class="profile__note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Te recomendamos ir un día antes para confirmar que tengan los reactivos de todos los exámenes que te pidieron.</span></p>
-            <a class="btn btn-outline" href="https://plafam.org.ve/tarifas/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Ver tarifas de PLAFAM<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://plafam.org.ve/tarifas/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Ver tarifas de PLAFAM<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
         </div>
       </div>
@@ -476,9 +466,9 @@
             <p><strong>Importante:</strong> en Venezuela solo realizamos cirugías estéticas corporales. <strong>No realizamos cirugías de reasignación de género</strong>, pero podemos canalizarte con un especialista en Argentina.</p>
             <p><strong>Dr. Javier Belinky</strong>, especialista en cirugía de género. Atiende en Argentina y tiene soluciones para pacientes extranjeros.</p>
             <div class="notice__actions">
-              <a class="btn btn-outline" href="https://www.instagram.com/javierbelinky/" target="_blank" rel="noopener">Instagram del Dr. Belinky<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
-              <a class="btn btn-outline" href="https://www.drbelinky.com/cirugia-feminizante-vaginoplastia/" target="_blank" rel="noopener">Cirugía feminizante (vaginoplastia)<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
-              <a class="btn btn-outline" href="https://www.drbelinky.com/cirugia-masculinizante-faloplastia-lp/" target="_blank" rel="noopener">Cirugía masculinizante (faloplastia)<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+              <a class="btn btn-outline" href="https://www.instagram.com/javierbelinky/" target="_blank" rel="noopener noreferrer">Instagram del Dr. Belinky<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+              <a class="btn btn-outline" href="https://www.drbelinky.com/cirugia-feminizante-vaginoplastia/" target="_blank" rel="noopener noreferrer">Cirugía feminizante (vaginoplastia)<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+              <a class="btn btn-outline" href="https://www.drbelinky.com/cirugia-masculinizante-faloplastia-lp/" target="_blank" rel="noopener noreferrer">Cirugía masculinizante (faloplastia)<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
             </div>
           </div>
         </div>
@@ -512,7 +502,7 @@
             <span class="card__icon card__icon--pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg></span>
             <h3>Lista de insumos</h3>
             <p>Nuestro equipo te da la información específica de lo que necesitas. Pídela por Telegram.</p>
-            <a class="btn btn-outline" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir lista de insumos<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir lista de insumos<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
         </div>
       </div>
@@ -572,7 +562,7 @@
     <section class="section section--pink" aria-labelledby="voice-title">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow" style="background:#fff">Tu voz en la consulta</span>
+          <span class="eyebrow eyebrow--white">Tu voz en la consulta</span>
           <h2 id="voice-title">Tienes derecho a preguntar</h2>
           <p>Antes de reservar, está bien conocer con quién y en qué condiciones te vas a atender.</p>
         </div>
@@ -608,13 +598,13 @@
             <div class="logo-strip" aria-hidden="true"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/images.png" alt="" loading="lazy" decoding="async" data-fallback="remove"></div>
             <h3 class="partner-card__name">PLAFAM</h3>
             <p>Consulta ginecológica (jueves), venta de Metzi para mujeres trans y servicio de laboratorio.</p>
-            <a class="btn btn-outline" href="https://plafam.org.ve/tarifas/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Web de PLAFAM<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://plafam.org.ve/tarifas/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Web de PLAFAM<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
           <article class="card partner-card">
             <div class="logo-strip" aria-hidden="true"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/recurso_11vihvos_1.png" alt="" loading="lazy" decoding="async" data-fallback="remove"><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/recurso_2pp_1.png" alt="" loading="lazy" decoding="async" data-fallback="remove"></div>
             <h3 class="partner-card__name">VIHvos · PP Foundation</h3>
             <p>Consulta gratuita y orden médica para hacer exámenes a tarifa preferencial. También ofrece pruebas de VIH y sífilis, PrEP y atención psicosocial sin costo.</p>
-            <a class="btn btn-outline" href="https://vihvosapp.com/ingreso" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Agendar cita en VIHvos<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://vihvosapp.com/ingreso" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Agendar cita en VIHvos<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
           <article class="card partner-card">
 
@@ -645,7 +635,7 @@
         <div class="cta">
           <h2 id="cta-title">Da el primer paso a tu ritmo</h2>
           <p>La historia clínica es el primer paso obligatorio para entrar a la red de acompañamiento.</p>
-          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdtpMTkAnMtqpmvA0tcirgAL3okOtXZBCxzfw0XreKmvx6rZQ/viewform" target="_blank" rel="noopener" data-hc-link="contacto.html#registro">Quiero empezar mi historia clínica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
+          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdtpMTkAnMtqpmvA0tcirgAL3okOtXZBCxzfw0XreKmvx6rZQ/viewform" target="_blank" rel="noopener noreferrer" data-hc-link="contacto.html#registro">Quiero empezar mi historia clínica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
         </div>
       </div>
     </section>
@@ -661,9 +651,9 @@
         <div>
           <h2 class="footer__title">Síguenos</h2>
           <ul class="footer__links">
-            <li><a href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@FundacionUnitrans</a></li>
-            <li><a href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram</a></li>
-            <li><a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Canal de WhatsApp</a></li>
+            <li><a href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@FundacionUnitrans</a></li>
+            <li><a href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram</a></li>
+            <li><a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Canal de WhatsApp</a></li>
           </ul>
         </div>
         <div>

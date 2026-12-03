@@ -85,9 +85,9 @@
       .then(function (data) {
         var tasa = data.tasa;
         var barra = document.querySelector('[data-tasa]');
-        if (barra && tasa && tasa.usd) {
+        if (barra && tasa && Number.isFinite(tasa.usd) && tasa.usd > 0) {
           barra.textContent = 'Tasa oficial BCV: Bs ' + num(tasa.usd) + ' por USD' +
-            (tasa.eur ? ' · Bs ' + num(tasa.eur) + ' por EUR' : '') +
+            (Number.isFinite(tasa.eur) && tasa.eur > 0 ? ' · Bs ' + num(tasa.eur) + ' por EUR' : '') +
             (tasa.fecha_valor ? ' · fecha valor ' + fecha(tasa.fecha_valor) : ' · consultada el ' + fecha(tasa.verificado));
           barra.hidden = false;
         }
@@ -95,11 +95,13 @@
         celdas.forEach(function (td) {
           var partes = td.getAttribute('data-precio').split('/');
           var p = data.productos && data.productos[partes[0]] && data.productos[partes[0]][partes[1]];
-          if (!p || !(p.usd > 0)) return;
+          if (!p || !Number.isFinite(p.usd) || p.usd <= 0) return;
 
           // Precio principal en la moneda en que lo publica la tienda (€ en Suplementos Venezuela)
           var usd = td.querySelector('.price-usd');
-          usd.textContent = p.moneda_origen === 'EUR' ? '€' + num(p.precio_origen) : '$' + num(p.usd);
+          usd.textContent = p.moneda_origen === 'EUR' && Number.isFinite(p.precio_origen)
+            ? '€' + num(p.precio_origen)
+            : '$' + num(p.usd);
 
           var bs = td.querySelector('.price-bs');
           if (!bs) {
@@ -108,7 +110,7 @@
             td.insertBefore(bs, td.querySelector('.price-unit'));
           }
           // "≈" cuando el monto es una conversión y no el precio publicado por la tienda
-          if (p.bs > 0) {
+          if (Number.isFinite(p.bs) && p.bs > 0) {
             bs.textContent = (p.moneda_origen === 'VES' ? '' : '≈ ') + 'Bs ' + num(p.bs) +
               (p.moneda_origen === 'EUR' ? ' (tasa €)' : '');
             if (p.moneda_origen === 'VES') usd.textContent = '≈ $' + num(p.usd);

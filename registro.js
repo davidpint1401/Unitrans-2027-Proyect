@@ -56,12 +56,16 @@
     lista.forEach(function (t, i) {
       var label = document.createElement('label');
       label.className = 'check';
-      label.innerHTML = '<input type="radio" required><span></span>';
-      var input = label.querySelector('input');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.required = true;
       input.name = nombre;
       input.value = t;
       input.id = id + '-' + i;
-      label.querySelector('span').textContent = t;
+      var span = document.createElement('span');
+      span.textContent = t;
+      label.appendChild(input);
+      label.appendChild(span);
       caja.appendChild(label);
     });
   };
@@ -118,34 +122,42 @@
   actualizar();
 
   /* ---------- Datos del registro ---------- */
-  var valor = function (id) { var el = $(id); return el && !el.disabled ? el.value.trim() : ''; };
+  var inicioFormulario = Date.now();
+  var esCorreoValido = function (v) {
+    return typeof v === 'string' && v.length >= 5 && v.length <= 254 && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v);
+  };
+  var valor = function (id) {
+    var el = $(id);
+    return el && !el.disabled ? el.value.replace(/[\x00-\x1F\x7F]/g, ' ').trim() : '';
+  };
 
   var recoger = function () {
     var s = estadoActual();
     var d = {
-      correo: valor('reg-correo'),
-      nombre: valor('reg-nombre'),
-      apellidos: valor('reg-apellidos'),
+      correo: valor('reg-correo').toLowerCase(),
+      nombre: valor('reg-nombre').slice(0, 120),
+      apellidos: valor('reg-apellidos').slice(0, 120),
       fechaNacimiento: valor('reg-nacimiento'),
       edad: s.edad === null ? '' : String(s.edad),
       sexoAsignado: valor('reg-sexo'),
       identidad: valor('reg-identidad'),
       estado: valor('reg-estado'),
-      telefono: valor('reg-telefono'),
+      telefono: valor('reg-telefono').slice(0, 30),
       expectativas: marcado('expectativas'),
       intervenciones: $('reg-bloque-intervenciones').hidden ? '' : marcado('intervenciones'),
       lopnna: s.menor ? (marcado('lopnna') === 'si' ? op.si : op.no) : '',
       acompanamiento: s.menor14 ? op.acompanamientoSi
         : s.adolescente ? (s.conRep ? op.acompanamientoSi : op.acompanamientoNo) : '',
       consentimiento: 'Acepto',
-      sitioWeb: valor('reg-sitio-web')
+      sitioWeb: valor('reg-sitio-web'),
+      _t: Date.now() - inicioFormulario
     };
     if (s.conRep) {
-      d.representanteNombre = valor('reg-rep-nombre');
+      d.representanteNombre = valor('reg-rep-nombre').slice(0, 120);
       d.representanteParentesco = valor('reg-rep-parentesco');
-      d.representanteCedula = valor('reg-rep-cedula');
-      d.representanteTelefono = valor('reg-rep-telefono');
-      d.representanteCorreo = valor('reg-rep-correo');
+      d.representanteCedula = valor('reg-rep-cedula').slice(0, 20);
+      d.representanteTelefono = valor('reg-rep-telefono').slice(0, 30);
+      d.representanteCorreo = valor('reg-rep-correo').toLowerCase();
       d.representanteAutoriza = 'Sí';
     }
     return d;
@@ -177,8 +189,12 @@
   };
 
   /* ---------- Pantalla final ---------- */
+  var formAcceso = $('form-acceso');
   var mostrarExito = function (yaRegistrado) {
     desbloquear();
+    // Limpiar inmediatamente los campos con datos personales del DOM
+    form.reset();
+    if (formAcceso) formAcceso.reset();
     form.hidden = true;
     var acceso = $('acceso');
     if (acceso) acceso.hidden = true;
@@ -192,19 +208,23 @@
   };
 
   /* ---------- Acceso de quien ya se registró (web o Google Form) ---------- */
-  var formAcceso = $('form-acceso');
   if (formAcceso) {
     var estadoAcceso = $('acc-estado');
     var botonAcceso = formAcceso.querySelector('button[type="submit"]');
+    formAcceso.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.setCustomValidity) ev.target.setCustomValidity('');
+    });
     formAcceso.addEventListener('submit', function (ev) {
       ev.preventDefault();
+      var correoAcc = $('acc-correo');
+      correoAcc.setCustomValidity(correoAcc.value && !esCorreoValido(correoAcc.value.trim()) ? 'Escribe un correo electrónico válido.' : '');
       if (!formAcceso.reportValidity()) return;
       botonAcceso.disabled = true;
       estadoAcceso.className = 'form-status';
       estadoAcceso.textContent = 'Buscando tu registro…';
       // Solo se envían el correo y 4 dígitos; la web nunca recibe datos de otras personas.
       // Se pregunta a todos los Apps Script: basta con que uno encuentre el registro.
-      var consulta = { accion: 'verificar', correo: $('acc-correo').value.trim(), telefono4: $('acc-tel4').value.trim() };
+      var consulta = { accion: 'verificar', correo: correoAcc.value.trim().toLowerCase(), telefono4: $('acc-tel4').value.trim() };
       var errores = [];
       Promise.all(urlsAppsScript.map(function (url) {
         return enviarAppsScript(url, consulta).catch(function (err) { errores.push(err); return null; });
@@ -242,18 +262,49 @@
   var estado = $('reg-estado-envio');
   var boton = form.querySelector('button[type="submit"]');
 
+  form.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.setCustomValidity) ev.target.setCustomValidity('');
+  });
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (valor('reg-sitio-web')) return; // Campo trampa anti-bot
+
     var s = estadoActual();
     var nac = $('reg-nacimiento');
     nac.setCustomValidity(nac.value && s.edad === null ? 'Revisa la fecha de nacimiento.' : '');
+    ['reg-nombre', 'reg-apellidos', 'reg-rep-nombre'].forEach(function (id) {
+      var el = $(id);
+      if (!el || el.disabled) { if (el) el.setCustomValidity(''); return; }
+      el.setCustomValidity(el.value && !el.value.trim() ? 'Este campo no puede quedar vacío.' : '');
+    });
+    ['reg-correo', 'reg-rep-correo'].forEach(function (id) {
+      var el = $(id);
+      if (!el || el.disabled) { if (el) el.setCustomValidity(''); return; }
+      var v = el.value.trim();
+      el.setCustomValidity(v && !esCorreoValido(v) ? 'Escribe un correo electrónico válido.' : '');
+    });
+    var ced = $('reg-rep-cedula');
+    if (ced && !ced.disabled) {
+      var cedDig = ced.value.replace(/\D/g, '').length;
+      ced.setCustomValidity(ced.value && (cedDig < 6 || cedDig > 10) ? 'Escribe una cédula válida (entre 6 y 10 dígitos).' : '');
+    } else if (ced) {
+      ced.setCustomValidity('');
+    }
     // El patrón acepta espacios y guiones; aquí se exige que haya al menos 10 dígitos de verdad
     ['reg-telefono', 'reg-rep-telefono'].forEach(function (id) {
       var tel = $(id);
+      if (tel.disabled) { tel.setCustomValidity(''); return; }
       var digitos = tel.value.replace(/\D/g, '').length;
-      tel.setCustomValidity(tel.value && digitos < 10 ? 'Escribe un número de teléfono completo, con código de área (por ejemplo 0412 1234567).' : '');
+      tel.setCustomValidity(tel.value && (digitos < 10 || digitos > 18) ? 'Escribe un número de teléfono completo, con código de área (por ejemplo 0412 1234567).' : '');
     });
     if (!form.reportValidity()) return;
+
+    if (Date.now() - inicioFormulario < 1200) {
+      estado.className = 'form-status is-error';
+      estado.textContent = 'Por favor tómate un momento para revisar tus datos antes de enviar.';
+      return;
+    }
 
     var d = recoger();
     var envios = urlsAppsScript.map(function (url) { return enviarAppsScript(url, d); });

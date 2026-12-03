@@ -16,20 +16,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <!-- Vercel Web Analytics y Speed Insights (sin cookies; se activan en el panel de Vercel) -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-  </script>
+  <script src="analytics-init.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
   <script src="registro-config.js"></script>
-  <script>
-    (function () {
-      var c = window.UNITRANS_REGISTRO, r = null;
-      try { r = localStorage.getItem('unitrans-registro'); } catch (e) {}
-      if (c && c.activo && !r) document.documentElement.classList.add('reg-locked');
-    })();
-  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -66,12 +56,12 @@
           <div>
             <span class="eyebrow">Primer paso</span>
             <h2 id="hc-title">Tu historia clínica</h2>
-            <p class="muted" style="margin-top:12px">Es el primer paso obligatorio para entrar a la red de acompañamiento. Nos ayuda a tener toda la información necesaria y a orientarte hacia la persona especialista adecuada.</p>
+            <p class="muted mt-12">Es el primer paso obligatorio para entrar a la red de acompañamiento. Nos ayuda a tener toda la información necesaria y a orientarte hacia la persona especialista adecuada.</p>
           </div>
           <div>
-            <a class="btn btn-primary btn-block" href="https://docs.google.com/forms/d/e/1FAIpQLSdtpMTkAnMtqpmvA0tcirgAL3okOtXZBCxzfw0XreKmvx6rZQ/viewform" target="_blank" rel="noopener" data-hc-link="#registro">Quiero empezar mi historia clínica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
-            <p class="feature-box__privacy" style="margin-top:16px" data-registro-oculto><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>El formulario se abre en Google Forms. Tus respuestas se usan solo para orientarte dentro de la red; comparte solo lo que quieras compartir.</span></p>
-            <p class="feature-box__privacy" style="margin-top:16px" data-registro-visible hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Al registrarte se habilitan los costos y contactos de especialistas y los precios de las hormonas. Tus datos son confidenciales.</span></p>
+            <a class="btn btn-primary btn-block" href="https://docs.google.com/forms/d/e/1FAIpQLSdtpMTkAnMtqpmvA0tcirgAL3okOtXZBCxzfw0XreKmvx6rZQ/viewform" target="_blank" rel="noopener noreferrer" data-hc-link="#registro">Quiero empezar mi historia clínica <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
+            <p class="feature-box__privacy mt-16" data-registro-oculto><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>El formulario se abre en Google Forms. Tus respuestas se usan solo para orientarte dentro de la red; comparte solo lo que quieras compartir.</span></p>
+            <p class="feature-box__privacy mt-16" data-registro-visible hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Al registrarte se habilitan los costos y contactos de especialistas y los precios de las hormonas. Tus datos son confidenciales.</span></p>
           </div>
         </div>
       </div>
@@ -256,22 +246,22 @@
             <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg></span>
             <h3>Telegram</h3>
             <p>Asesorías, citas para adquirir tus hormonas, lista de insumos para cirugía y contacto con nuestro coordinador.</p>
-            <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Abrir Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Abrir Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
           <article class="card">
             <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg></span>
             <h3>Canal de WhatsApp</h3>
             <p>Te mantenemos al tanto de actividades y actualizaciones de costos.</p>
-            <a class="btn btn-outline" href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener">Unirme al canal<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener noreferrer">Unirme al canal<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
           <article class="card">
             <span class="card__icon card__icon--pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
             <h3>Instagram</h3>
             <p>@FundacionUnitrans. Novedades, recursos y anuncios de la comunidad.</p>
-            <a class="btn btn-outline" href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener">Ir a Instagram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-outline" href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener noreferrer">Ir a Instagram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
           </article>
         </div>
-        <div class="email-box" style="margin-top:24px">
+        <div class="email-box mt-24">
           <span class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
           <h3>Correo institucional</h3>
           <a class="email-box__address" href="mailto:fundaunitrans2020@gmail.com">fundaunitrans2020@gmail.com</a>
@@ -283,7 +273,7 @@
     <section class="section section--pink" id="voluntariado" aria-labelledby="vol-title">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow" style="background:#fff">Voluntariado</span>
+          <span class="eyebrow eyebrow--white">Voluntariado</span>
           <h2 id="vol-title">¡Tu ayuda puede hacer la diferencia!</h2>
           <p>En la Fundación somos un equipo pequeño, pero apasionado por nuestra labor. Siempre buscamos personas que quieran apoyarnos de manera voluntaria. Si te interesa, habla con nuestro coordinador.</p>
         </div>
@@ -305,7 +295,7 @@
           </article>
         </div>
         <div class="section__foot">
-          <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Quiero aportar a la comunidad<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+          <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Quiero aportar a la comunidad<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
         </div>
       </div>
     </section>
@@ -373,9 +363,9 @@
         <div>
           <h2 class="footer__title">Síguenos</h2>
           <ul class="footer__links">
-            <li><a href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@FundacionUnitrans</a></li>
-            <li><a href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram</a></li>
-            <li><a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Canal de WhatsApp</a></li>
+            <li><a href="https://www.instagram.com/fundacionunitrans/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>@FundacionUnitrans</a></li>
+            <li><a href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Telegram</a></li>
+            <li><a href="https://www.whatsapp.com/channel/0029VaaUsczL2ATzuoNGJz2H" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2z"/></svg>Canal de WhatsApp</a></li>
           </ul>
         </div>
         <div>
