@@ -148,4 +148,100 @@
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
   });
+
+  /* ---------- Filtro interactivo de especialistas ---------- */
+  var botonesEsp = document.querySelectorAll('[data-esp-filtro]');
+  var fichasEsp = document.querySelectorAll('#especialistas [data-especialidad]');
+  var contadorEsp = document.getElementById('esp-contador');
+  if (botonesEsp.length && fichasEsp.length) {
+    var aplicarFiltroEsp = function (area) {
+      var visibles = 0;
+      fichasEsp.forEach(function (ficha) {
+        var coincide = area === 'todos' || ficha.getAttribute('data-especialidad') === area;
+        ficha.hidden = !coincide;
+        if (coincide) visibles++;
+      });
+      botonesEsp.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-esp-filtro') === area));
+      });
+      if (contadorEsp) {
+        contadorEsp.textContent = visibles === 1 ? '1 especialista' : visibles + ' especialistas';
+      }
+    };
+    botonesEsp.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        aplicarFiltroEsp(btn.getAttribute('data-esp-filtro'));
+      });
+    });
+    aplicarFiltroEsp('todos');
+  }
+
+  /* ---------- Pestañas interactivas de terapia hormonal ---------- */
+  var tabsHrt = document.querySelectorAll('[data-hrt-tab]');
+  var colsHrt = document.querySelectorAll('[data-hrt-grupo]');
+  var cajaHrt = document.querySelector('.hrt');
+  if (tabsHrt.length && colsHrt.length && cajaHrt) {
+    var aplicarTabHrt = function (tab) {
+      colsHrt.forEach(function (col) {
+        col.hidden = tab !== 'all' && col.getAttribute('data-hrt-grupo') !== tab;
+      });
+      cajaHrt.classList.toggle('hrt--single', tab !== 'all');
+      tabsHrt.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-hrt-tab') === tab));
+      });
+    };
+    tabsHrt.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        aplicarTabHrt(btn.getAttribute('data-hrt-tab'));
+      });
+    });
+  }
+
+  /* ---------- Subnavegación activa al hacer scroll ---------- */
+  var enlacesSubnav = document.querySelectorAll('.subnav a[href^="#"]');
+  if (enlacesSubnav.length && 'IntersectionObserver' in window) {
+    var mapaSecciones = {};
+    enlacesSubnav.forEach(function (a) {
+      var sec = document.getElementById(a.getAttribute('href').slice(1));
+      if (sec) mapaSecciones[sec.id] = a;
+    });
+    var obs = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        enlacesSubnav.forEach(function (a) { a.classList.remove('is-active'); });
+        if (mapaSecciones[e.target.id]) mapaSecciones[e.target.id].classList.add('is-active');
+      });
+    }, { rootMargin: '-25% 0px -65% 0px' });
+    Object.keys(mapaSecciones).forEach(function (id) {
+      obs.observe(document.getElementById(id));
+    });
+  }
+
+  /* ---------- Botón volver arriba ---------- */
+  if (document.body.scrollHeight > 1400) {
+    var topBtn = document.createElement('button');
+    topBtn.type = 'button';
+    topBtn.className = 'back-to-top';
+    topBtn.hidden = true;
+    topBtn.setAttribute('aria-label', 'Volver arriba');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.5');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
+    svg.appendChild(path);
+    topBtn.appendChild(svg);
+    topBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.body.appendChild(topBtn);
+    var toggleTopBtn = function () { topBtn.hidden = window.scrollY < 480; };
+    window.addEventListener('scroll', toggleTopBtn, { passive: true });
+    toggleTopBtn();
+  }
 })();
