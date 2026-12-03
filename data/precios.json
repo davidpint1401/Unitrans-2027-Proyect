@@ -1,11 +1,11 @@
 {
-  "actualizado": "2026-12-01T00:03:14.464Z",
+  "actualizado": "2026-12-02T08:57:42.114Z",
   "tasa": {
-    "usd": 930.0032,
-    "eur": 1012.5130839,
+    "usd": 932.0864,
+    "eur": 1012.29243472,
     "fecha_valor": null,
     "fuente": "bcv.org.ve",
-    "verificado": "2026-12-01T00:02:35.222Z",
+    "verificado": "2026-12-02T08:57:36.911Z",
     "estado": "ok"
   },
   "productos": {
@@ -17,7 +17,7 @@
         "precio_origen": 6,
         "moneda_origen": "USD",
         "usd": 6,
-        "bs": 5580.02,
+        "bs": 5592.52,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -31,7 +31,7 @@
         "precio_origen": 14.13,
         "moneda_origen": "USD",
         "usd": 14.13,
-        "bs": 13140.95,
+        "bs": 13170.38,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -42,10 +42,10 @@
         "moneda_referencia": "USD",
         "precio_origen": 16696,
         "moneda_origen": "VES",
-        "usd": 17.95,
+        "usd": 17.91,
         "bs": 16696,
         "origen": "json-ld",
-        "estado": "ok",
+        "estado": "desactualizado",
         "verificado": "2026-12-01T00:02:45.240Z"
       },
       "locatel": {
@@ -54,11 +54,11 @@
         "moneda_referencia": "USD",
         "precio_origen": 16566.2,
         "moneda_origen": "VES",
-        "usd": 17.81,
+        "usd": 17.77,
         "bs": 16566.2,
         "origen": "vtex",
         "estado": "ok",
-        "verificado": "2026-12-01T00:02:46.736Z"
+        "verificado": "2026-12-02T08:57:39.322Z"
       }
     },
     "espironolactona": {
@@ -69,7 +69,7 @@
         "precio_origen": 7.56,
         "moneda_origen": "USD",
         "usd": 7.56,
-        "bs": 7030.82,
+        "bs": 7046.57,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -80,23 +80,23 @@
         "moneda_referencia": "USD",
         "precio_origen": 9043,
         "moneda_origen": "VES",
-        "usd": 9.72,
+        "usd": 9.7,
         "bs": 9043,
         "origen": "json-ld",
-        "estado": "ok",
+        "estado": "desactualizado",
         "verificado": "2026-12-01T00:02:59.520Z"
       },
       "locatel": {
         "url": "https://www.locatel.com.ve/siefried_espironolactona_25mg_x_30_tabletas/p",
         "referencia": 7.6,
         "moneda_referencia": "USD",
-        "precio_origen": 6917.5,
+        "precio_origen": 9237.73,
         "moneda_origen": "VES",
-        "usd": 7.44,
-        "bs": 6917.5,
+        "usd": 9.91,
+        "bs": 9237.73,
         "origen": "vtex",
         "estado": "ok",
-        "verificado": "2026-12-01T00:03:00.078Z"
+        "verificado": "2026-12-02T08:57:40.993Z"
       }
     },
     "enanbolic": {
@@ -107,7 +107,7 @@
         "precio_origen": 85,
         "moneda_origen": "USD",
         "usd": 85,
-        "bs": 79050.27,
+        "bs": 79227.34,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -118,10 +118,10 @@
         "moneda_referencia": "USD",
         "precio_origen": 67298,
         "moneda_origen": "VES",
-        "usd": 72.36,
+        "usd": 72.2,
         "bs": 67298,
         "origen": "json-ld",
-        "estado": "ok",
+        "estado": "desactualizado",
         "verificado": "2026-12-01T00:03:08.868Z"
       },
       "suplementos": {
@@ -130,11 +130,11 @@
         "moneda_referencia": "EUR",
         "precio_origen": 95,
         "moneda_origen": "EUR",
-        "usd": 103.43,
-        "bs": 96188.74,
+        "usd": 103.17,
+        "bs": 96167.78,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-01T00:03:09.333Z"
+        "verificado": "2026-12-02T08:57:41.667Z"
       },
       "badan": {
         "url": "https://farmaciabadan.com/6972-testosterona-testosterona-enantato-250mg-ml-enanbolic",
@@ -143,7 +143,7 @@
         "precio_origen": 6.63,
         "moneda_origen": "USD",
         "usd": 6.63,
-        "bs": 6165.92,
+        "bs": 6179.73,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -157,7 +157,7 @@
         "precio_origen": 103,
         "moneda_origen": "USD",
         "usd": 103,
-        "bs": 95790.33,
+        "bs": 96004.9,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -168,10 +168,10 @@
         "moneda_referencia": "USD",
         "precio_origen": 81728,
         "moneda_origen": "VES",
-        "usd": 87.88,
+        "usd": 87.68,
         "bs": 81728,
         "origen": "json-ld",
-        "estado": "ok",
+        "estado": "desactualizado",
         "verificado": "2026-12-01T00:03:14.015Z"
       },
       "suplementos": {
@@ -180,11 +180,11 @@
         "moneda_referencia": "EUR",
         "precio_origen": 110,
         "moneda_origen": "EUR",
-        "usd": 119.76,
-        "bs": 111376.44,
+        "usd": 119.47,
+        "bs": 111352.17,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-01T00:03:14.365Z"
+        "verificado": "2026-12-02T08:57:42.075Z"
       },
       "badan": {
         "url": "https://farmaciabadan.com/5784-testosterona-testostero-undecanoato-1g-4ml-testobolic",
@@ -193,7 +193,7 @@
         "precio_origen": 85.8,
         "moneda_origen": "USD",
         "usd": 85.8,
-        "bs": 79794.27,
+        "bs": 79973.01,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
