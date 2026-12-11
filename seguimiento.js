@@ -94,6 +94,21 @@
     'ftm-undecanoato': ['testobolic']
   };
 
+  var IMAGENES_HORMONAS = {
+    metzi: 'https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/innovahealthsuppliesmetziinyectablemensual4.jpg',
+    mesigyna: 'https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/42481.jpg',
+    espironolactona: 'https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/unnamed.jpg',
+    enanbolic: 'https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/enanbolic10amp250mgenantatodetestosterona250mg.jpg',
+    testobolic: 'https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/57841.jpg'
+  };
+
+  var PRESET_IMAGEN = {
+    'mtf-valerato': IMAGENES_HORMONAS.metzi,
+    'mtf-cipionato': IMAGENES_HORMONAS.mesigyna,
+    'ftm-enantato': IMAGENES_HORMONAS.enanbolic,
+    'ftm-undecanoato': IMAGENES_HORMONAS.testobolic
+  };
+
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- Utilidades de fecha y formato ---------- */
@@ -663,13 +678,30 @@
 
       var head = document.createElement('div');
       head.className = 'seg-price-group__head';
+      var prodInfo = document.createElement('div');
+      prodInfo.className = 'seg-price-product';
+      if (IMAGENES_HORMONAS[prod.id]) {
+        var img = document.createElement('img');
+        img.className = 'seg-price-img';
+        img.src = IMAGENES_HORMONAS[prod.id];
+        img.alt = '';
+        img.width = 56;
+        img.height = 56;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', function () { img.remove(); });
+        prodInfo.appendChild(img);
+      }
+      var textWrap = document.createElement('div');
       var title = document.createElement('strong');
       title.textContent = prod.nombre;
       var pres = document.createElement('span');
       pres.className = 'small muted';
       pres.textContent = prod.presentacion || '';
-      head.appendChild(title);
-      head.appendChild(pres);
+      textWrap.appendChild(title);
+      textWrap.appendChild(pres);
+      prodInfo.appendChild(textWrap);
+      head.appendChild(prodInfo);
       wrap.appendChild(head);
 
       var ul = document.createElement('ul');
@@ -782,6 +814,17 @@
       if (resumenActivo) resumenActivo.hidden = false;
 
       $('seg-stat-medicamento').textContent = r.nombre || 'Tu tratamiento configurado';
+      var medImg = $('seg-stat-img');
+      if (medImg) {
+        var imgUrl = PRESET_IMAGEN[r.preset] || '';
+        if (imgUrl) {
+          medImg.src = imgUrl;
+          medImg.hidden = false;
+        } else {
+          medImg.hidden = true;
+          medImg.removeAttribute('src');
+        }
+      }
       $('seg-stat-proxima').textContent = formatFechaLarga(est.proximaDosis);
       var badge = $('seg-stat-cuenta');
       if (est.diasRestantes === 0) {
@@ -1066,8 +1109,27 @@
   };
 
   var renderAppState = function () {
+    var launchGate = $('app-launch-gate');
     var gate = $('seg-login-gate');
     var panel = $('seg-workspace');
+
+    var fechaLanzamiento = new Date('2027-01-01T00:00:00-04:00').getTime();
+    var previewOk = false;
+    try { previewOk = sessionStorage.getItem('unitrans-preview-unlock') === '1'; } catch (e) { /* ok */ }
+    var bloqueadoPorFecha = launchGate && Date.now() < fechaLanzamiento && !previewOk;
+
+    if (launchGate) {
+      launchGate.hidden = !bloqueadoPorFecha;
+      if (bloqueadoPorFecha) {
+        var dias = Math.max(1, Math.ceil((fechaLanzamiento - Date.now()) / 86400000));
+        var cnt = $('app-launch-countdown');
+        if (cnt) cnt.textContent = dias === 1 ? 'Falta 1 día para el lanzamiento.' : 'Faltan ' + dias + ' días para el lanzamiento oficial.';
+        if (gate) gate.hidden = true;
+        if (panel) panel.hidden = true;
+        return;
+      }
+    }
+
     var logged = !!state.uid && !!state.profile;
     if (gate) gate.hidden = logged;
     if (panel) panel.hidden = !logged;
@@ -1570,6 +1632,15 @@
         });
       });
     }
+  }
+
+  /* ---------- Eventos: Desbloqueo de prueba antes del 1 de enero de 2027 (solo coordinación) ---------- */
+  var btnPreviewUnlock = $('app-preview-unlock');
+  if (btnPreviewUnlock) {
+    btnPreviewUnlock.addEventListener('click', function () {
+      try { sessionStorage.setItem('unitrans-preview-unlock', '1'); } catch (e) { /* ok */ }
+      renderAppState();
+    });
   }
 
   /* ---------- Eventos: Filtro de precios dentro del seguimiento ---------- */

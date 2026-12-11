@@ -120,9 +120,55 @@
 .seg-price-group__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+}
+.seg-price-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.seg-price-product > div {
+  display: grid;
+  gap: 2px;
+}
+.seg-price-img {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.seg-med-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.app-footer {
+  padding: 18px 0 32px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.app-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.app-launch-card {
+  display: grid;
+  gap: 16px;
+  padding: 28px 24px;
+  background: #fff;
+  border: 1.5px solid var(--brand-blue);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  max-width: 680px;
 }
 .seg-price-group__head strong {
   font-family: var(--font-title);

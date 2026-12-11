@@ -106,17 +106,19 @@
             <span class="card__arrow">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
-        <div class="app-download-bar" id="descargar-app" aria-label="Descargar Unitrans App">
+        <div class="app-download-bar" id="descargar-app" aria-label="Unitrans App">
           <div class="app-download-bar__info">
             <img class="pwa-banner__icon" src="assets/icons/icon-192.png" alt="" width="44" height="44">
             <div>
-              <p class="pwa-banner__title">Unitrans App · Descárgala directo en tu teléfono</p>
+              <p class="pwa-banner__title" data-hasta="2026-12-31">Unitrans App · Disponible desde el 1 de enero de 2027</p>
+              <p class="pwa-banner__title" data-desde="2027-01-01" hidden>Unitrans App · Descárgala directo en tu teléfono</p>
               <p class="pwa-banner__text">Lleva tu seguimiento hormonal, recordatorios de consultas médicas, precios actualizados BCV y tu espacio de asesoría directo en tu pantalla de inicio (Android e iOS).</p>
             </div>
           </div>
           <div class="app-download-bar__actions">
-            <button class="btn btn-primary btn--sm" type="button" data-pwa-install>Descargar Unitrans App</button>
-            <a class="btn btn-outline btn--sm" href="app.html">Abrir Unitrans App</a>
+            <span class="tag" data-hasta="2026-12-31">Lanzamiento: 1 de enero de 2027</span>
+            <button class="btn btn-primary btn--sm" type="button" data-pwa-install data-desde="2027-01-01" hidden>Descargar Unitrans App</button>
+            <a class="btn btn-outline btn--sm" href="app.html" data-desde="2027-01-01" hidden>Abrir Unitrans App</a>
           </div>
         </div>
       </div>
@@ -149,7 +151,8 @@
           <h2 id="advisory-title">Asesoría y acompañamiento: te explicamos cada paso</h2>
           <p class="mt-14">Un espacio uno a uno con David Pinto, hombre trans con 8 años en este camino y director de la Fundación. Es para quienes quieren evitar pérdidas de tiempo y confusiones con el protocolo, o simplemente necesitan que alguien les tienda la mano.</p>
           <div class="hero__actions">
-            <a class="btn btn-primary" href="app.html#asesoria">Solicitar asesoría en Unitrans App</a>
+            <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer" data-hasta="2026-12-31"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir mi asesoría por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-primary" href="app.html#asesoria" data-desde="2027-01-01" hidden>Solicitar asesoría en Unitrans App</a>
             <a class="btn btn-outline" href="acompanamiento.html#asesoria">Cómo funciona</a>
           </div>
         </div>
@@ -157,7 +160,7 @@
           <div class="advisory__person"><span class="avatar avatar--blue" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span><div><strong>David Pinto</strong><p class="small muted">Asesoría y acompañamiento</p></div></div>
           <h3>¿Qué incluye?</h3>
           <ul class="checklist"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Una primera conversación de 60 minutos.</strong> Para entender qué necesitas y por dónde empezar.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Información clara sobre lo legal, lo médico y lo social.</strong> Basada en la experiencia propia como persona trans y director de la Fundación.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Tips y recursos útiles.</strong> Lo que se ha ido recogiendo en estos años de camino.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Un espacio sin juicios.</strong> Para preguntar todo eso que no sabes a quién preguntarle.</span></li></ul>
-          <p class="small muted">Exclusiva en Unitrans App · <span data-asesoria-horario>Lunes a viernes, 11:00 am – 6:00 pm (previa cita)</span> · Costo: <strong data-asesoria-tarifa>15.000 Bs o $10 USDT</strong></p>
+          <p class="small muted"><span data-hasta="2026-12-31">Telegram (chat y audios, sin videollamadas)</span><span data-desde="2027-01-01" hidden>Exclusiva en Unitrans App</span> · <span data-asesoria-horario>Lunes a viernes, 11:00 am – 6:00 pm (previa cita)</span> · Costo: <strong data-asesoria-tarifa>15.000 Bs o $10 USDT</strong></p>
         </div>
       </div>
     </section>

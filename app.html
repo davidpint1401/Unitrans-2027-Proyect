@@ -49,6 +49,19 @@
           </div>
         </div>
 
+        <!-- Aviso de lanzamiento antes del 1 de enero de 2027 (se desactiva solo el 01/01/2027 a las 00:00 VE) -->
+        <article class="app-launch-card" id="app-launch-gate" hidden>
+          <span class="eyebrow">Próximo lanzamiento · 1 de enero de 2027</span>
+          <h2>Unitrans App estará disponible el 1 de enero de 2027</h2>
+          <p class="muted">Estamos afinando cada detalle de tu espacio privado para seguimiento hormonal, precios BCV, recordatorios médicos, diario personal y asesoría paso a paso.</p>
+          <p class="small"><strong id="app-launch-countdown"></strong></p>
+          <div class="seg-actions-row">
+            <a class="btn btn-primary btn--sm" href="acompanamiento.html">Volver a Fundación Unitrans</a>
+            <a class="btn btn-outline btn--sm" href="admin.html">Soy administrador (David Pinto)</a>
+            <button class="btn btn-ghost btn--sm" type="button" id="app-preview-unlock">Modo prueba (coordinación)</button>
+          </div>
+        </article>
+
         <!-- Puerta de inicio de sesión para usuarios registrados de Fundación Unitrans -->
         <div class="seg-login-card" id="seg-login-gate">
           <div class="seg-login-card__benefits">
@@ -147,7 +160,10 @@
 
                 <div id="seg-resumen-activo" hidden>
                   <div class="seg-summary__top">
-                    <span class="small muted" id="seg-stat-medicamento"></span>
+                    <div class="seg-med-head">
+                      <img id="seg-stat-img" class="seg-price-img" alt="" width="56" height="56" hidden>
+                      <span class="small muted" id="seg-stat-medicamento"></span>
+                    </div>
                     <span class="seg-pill seg-pill--ok" id="seg-stat-cuenta"></span>
                   </div>
                   <p class="small muted">Próxima aplicación estimada</p>
@@ -565,6 +581,17 @@
       </div>
     </section>
   </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Unitrans App · Fundación Unitrans · Protocolos WPATH (SOC-8)</p>
+      <div class="app-footer__links">
+        <a href="index.html">Ir a la web</a>
+        <a href="acompanamiento.html">Especialistas y convenios</a>
+        <a href="admin.html">Panel de administración (David Pinto)</a>
+      </div>
+    </div>
+  </footer>
 
   <div id="seg-print-report" class="print-report" aria-hidden="true"></div>
 

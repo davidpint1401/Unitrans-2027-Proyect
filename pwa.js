@@ -177,8 +177,13 @@
     }
   };
 
+  var LAUNCH_TS = new Date('2027-01-01T00:00:00-04:00').getTime();
+  var isLaunched = Date.now() >= LAUNCH_TS;
+  var isAppPage = /\/app\.html$/i.test(location.pathname);
+
   var mostrarBanner = function () {
     if (!banner || isStandalone || isDismissed()) return;
+    if (!isLaunched && !isAppPage) return;
     banner.hidden = false;
     if (isIOS && iosGuide) {
       iosGuide.hidden = false;
