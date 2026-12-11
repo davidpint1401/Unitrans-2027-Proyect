@@ -471,6 +471,7 @@
       $('adm-workspace').hidden = false;
       $('adm-logout').hidden = false;
       $('adm-refresh').hidden = false;
+      $('adm-test-tg').hidden = state.mode !== 'api';
       if (!state.pollTimer) {
         state.pollTimer = setInterval(function () {
           if (!document.hidden && state.token) cargarSesiones();
@@ -501,10 +502,35 @@
     $('adm-workspace').hidden = true;
     $('adm-logout').hidden = true;
     $('adm-refresh').hidden = true;
+    $('adm-test-tg').hidden = true;
     $('adm-login-card').hidden = false;
   });
 
   $('adm-refresh').addEventListener('click', function () { cargarSesiones(); });
+
+  $('adm-test-tg').addEventListener('click', function () {
+    var btn = $('adm-test-tg');
+    var note = $('adm-mode-note');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    apiCall({ action: 'test_telegram' })
+      .then(function (res) {
+        note.hidden = false;
+        if (res && res.ok) {
+          note.textContent = '✅ Aviso de prueba enviado a tu Telegram. Revisa tu teléfono.';
+        } else {
+          note.textContent = 'No se pudo enviar a Telegram. Verifica que enviaste /start a tu bot y que TELEGRAM_BOT_TOKEN y TELEGRAM_ADMIN_CHAT_ID estén bien en Vercel.';
+        }
+      })
+      .catch(function (err) {
+        note.hidden = false;
+        note.textContent = (err && err.message) || 'No se pudo probar Telegram.';
+      })
+      .finally(function () {
+        btn.disabled = false;
+        btn.textContent = 'Probar Telegram';
+      });
+  });
 
   document.querySelectorAll('[data-adm-tab]').forEach(function (btn) {
     btn.addEventListener('click', function () {

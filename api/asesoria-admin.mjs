@@ -10,6 +10,7 @@ import {
   hydrateSession
 } from './_lib/supabase.mjs';
 import { buildWelcomeMessage, buildClosingMessage } from './_lib/knowledge.mjs';
+import { notifyDavid } from './_lib/notify.mjs';
 
 export async function POST(request) {
   if (!isBackendConfigured()) {
@@ -23,6 +24,14 @@ export async function POST(request) {
     const body = await request.json();
     const action = String(body.action || '');
     const sb = getAdminClient();
+
+    if (action === 'test_telegram') {
+      const result = await notifyDavid({
+        subject: '✅ Alertas activas · Unitrans App',
+        text: 'David, tu conexión con Telegram está funcionando correctamente. Aquí recibirás un aviso inmediato cada vez que llegue un comprobante de asesoría o un mensaje supervisado.'
+      });
+      return jsonResponse({ ok: Boolean(result && result.sent), detail: result || null });
+    }
 
     if (action === 'list') {
       const { data: rows, error } = await sb
@@ -136,7 +145,8 @@ export async function POST(request) {
     }
 
     return jsonResponse({ error: 'Acción no reconocida' }, 400);
-  } catch {
+  } catch (err) {
+    console.error('[asesoria-admin POST]', err?.code || '', err?.message || String(err));
     return jsonResponse({ error: 'Error en supervisión' }, 500);
   }
 }

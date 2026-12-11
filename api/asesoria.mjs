@@ -33,7 +33,8 @@ export async function GET(request) {
     if (error) throw error;
     const session = rows && rows[0] ? await hydrateSession(rows[0], false) : null;
     return jsonResponse({ backendReady: true, session });
-  } catch {
+  } catch (err) {
+    console.error('[asesoria GET]', err?.code || '', err?.message || String(err));
     return jsonResponse({ error: 'No se pudo consultar la asesoría' }, 500);
   }
 }
@@ -108,7 +109,8 @@ export async function POST(request) {
 
     const session = created ? await hydrateSession(created, false) : null;
     return jsonResponse({ backendReady: true, session }, 201);
-  } catch {
+  } catch (err) {
+    console.error('[asesoria POST]', err?.code || '', err?.message || String(err));
     return jsonResponse({ error: 'No se pudo registrar la solicitud' }, 500);
   }
 }

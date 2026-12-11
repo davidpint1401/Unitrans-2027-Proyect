@@ -158,7 +158,8 @@ export async function POST(request) {
 
     const updated = await hydrateSession(session, false);
     return jsonResponse({ backendReady: true, session: updated });
-  } catch {
+  } catch (err) {
+    console.error('[asesoria-ai POST]', err?.code || '', err?.message || String(err));
     return jsonResponse({ error: 'No se pudo procesar tu mensaje' }, 500);
   }
 }
