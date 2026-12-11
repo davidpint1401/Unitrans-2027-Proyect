@@ -886,7 +886,22 @@
 
 .paid-chat {
   display: grid;
-  gap: 14px;
+  gap: 16px;
+}
+.paid-chat.is-expanded {
+  position: fixed;
+  inset: 10px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 20px);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(26, 26, 46, 0.28);
+}
+.paid-chat.is-expanded .paid-chat__log {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 240px;
 }
 .paid-chat__header {
   display: flex;
@@ -896,8 +911,18 @@
   gap: 12px;
 }
 .paid-chat__log {
-  min-height: 280px;
-  max-height: 440px;
+  min-height: 460px;
+  max-height: 68vh;
+  padding: 18px;
+  gap: 14px;
+}
+.paid-chat__log .chat-msg {
+  max-width: 92%;
+  padding: 13px 16px;
+}
+.paid-chat__log .chat-msg__text {
+  font-size: 0.97rem;
+  line-height: 1.62;
 }
 .chat-msg--david {
   align-self: flex-start;

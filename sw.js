@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'unitrans-pwa-v3';
+var CACHE_VERSION = 'unitrans-pwa-v4';
 var SHELL_CACHE = CACHE_VERSION + '-shell';
 var DATA_CACHE = CACHE_VERSION + '-data';
 

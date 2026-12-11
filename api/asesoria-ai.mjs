@@ -9,17 +9,18 @@ import {
   hydrateSession
 } from './_lib/supabase.mjs';
 import { buildSystemPrompt } from './_lib/knowledge.mjs';
+import { notifyDavid } from './_lib/notify.mjs';
 
 async function askGemini(session, history, latestText, audioParsed) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return {
-      replyText: 'Recibí tu mensaje. David está supervisando este chat y te responderá personalmente en breve (falta configurar GEMINI_API_KEY en Vercel para respuestas automáticas).',
+      replyText: '¡Gracias por escribirme! Ya recibí tu mensaje aquí y te respondo en breve. ¿Hay alguna otra duda que quieras dejarme anotada?',
       nextStep: session.current_step
     };
   }
 
-  const contents = (history || []).slice(-16).map((m) => ({
+  const contents = (history || []).slice(-18).map((m) => ({
     role: m.sender_role === 'user' ? 'user' : 'model',
     parts: [{ text: m.content_text || '[Nota de voz enviada]' }]
   }));
@@ -35,7 +36,7 @@ async function askGemini(session, history, latestText, audioParsed) {
     });
     if (!latestText) {
       currentParts.push({
-        text: 'Escucha y analiza con empatía esta nota de voz del paciente, responde sus dudas concretas según el conocimiento real de Unitrans y guíale en el paso correspondiente.'
+        text: 'Escucha y analiza con muchísimo cariño esta nota de voz, responde de forma detallada y personalizada cada duda según su ruta y ubicación, y pregunta al final si le quedó alguna duda antes de pasar al siguiente paso.'
       });
     }
   }
@@ -66,12 +67,12 @@ async function askGemini(session, history, latestText, audioParsed) {
     const parsed = JSON.parse(rawText);
     const step = Math.max(1, Math.min(4, Number(parsed.nextStep) || session.current_step));
     return {
-      replyText: String(parsed.replyText || '').trim() || 'Gracias por tu mensaje. ¿Tienes alguna duda sobre este paso?',
+      replyText: String(parsed.replyText || '').trim() || '¡Gracias por compartirlo! ¿Te quedó alguna duda sobre este paso?',
       nextStep: step
     };
   } catch {
     return {
-      replyText: rawText.trim() || 'Gracias por tu mensaje. David supervisa este chat contigo.',
+      replyText: rawText.trim() || '¡Gracias por escribirme! ¿Tienes alguna duda sobre este paso antes de avanzar?',
       nextStep: session.current_step
     };
   }
@@ -101,7 +102,7 @@ export async function POST(request) {
       .maybeSingle();
 
     if (sesErr || !session || session.status !== 'approved') {
-      return jsonResponse({ error: 'Esta asesoría aún no está aprobada' }, 403);
+      return jsonResponse({ error: 'Esta asesoría no está abierta para nuevos mensajes' }, 403);
     }
 
     let audioPath = '';
@@ -148,6 +149,11 @@ export async function POST(request) {
           .eq('id', session.id);
         session.current_step = ai.nextStep;
       }
+    } else {
+      await notifyDavid({
+        subject: `Nuevo mensaje en chat supervisado (${session.user_name})`,
+        text: `Recibiste ${audioPath ? 'una nota de voz' : 'un mensaje de texto'} en la asesoría de ${session.user_name} (${session.ruta}).\n\nResponder en: https://fundacionunitrans.vercel.app/admin.html`
+      });
     }
 
     const updated = await hydrateSession(session, false);

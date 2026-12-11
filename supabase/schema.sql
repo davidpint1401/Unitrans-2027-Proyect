@@ -1,6 +1,6 @@
 -- ==========================================================================
 -- Fundación Unitrans — Esquema Supabase para Asesoría Paga Supervisada
--- Ejecuta este script una sola vez en Supabase → SQL Editor.
+-- Ejecuta este script en Supabase → SQL Editor (es seguro re-ejecutarlo).
 -- ==========================================================================
 
 -- 1. Tabla de sesiones de asesoría (1 sesión por solicitud/pago aprobado)
@@ -9,7 +9,9 @@ create table if not exists public.asesoria_sessions (
   user_uid text not null,
   user_name text not null,
   ruta text not null check (ruta in ('FTM', 'MTF', 'No binario', 'General')),
+  location text not null default 'Caracas',
   tema text not null,
+  preferred_datetime text not null default '',
   payment_method text not null check (payment_method in ('bs', 'usdt')),
   payment_amount text not null,
   payment_reference text not null,
@@ -22,7 +24,13 @@ create table if not exists public.asesoria_sessions (
   updated_at timestamptz not null default now()
 );
 
--- 2. Tabla de mensajes del chat (texto y audios de paciente, IA y David)
+-- Migración idempotente por si la tabla ya existía antes de añadir ubicación y fecha de cita
+alter table public.asesoria_sessions
+  add column if not exists location text not null default 'Caracas';
+alter table public.asesoria_sessions
+  add column if not exists preferred_datetime text not null default '';
+
+-- 2. Tabla de mensajes del chat (texto y audios guardados permanentemente para el usuario)
 create table if not exists public.asesoria_messages (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null references public.asesoria_sessions(id) on delete cascade,
@@ -33,7 +41,7 @@ create table if not exists public.asesoria_messages (
   created_at timestamptz not null default now()
 );
 
--- 3. Índices recomendados (claves foráneas y patrones de consulta)
+-- 3. Índices recomendados
 create index if not exists idx_asesoria_sessions_uid_created
   on public.asesoria_sessions (user_uid, created_at desc);
 
@@ -61,8 +69,6 @@ create trigger trg_asesoria_sessions_updated_at
   execute function public.set_asesoria_updated_at();
 
 -- 5. Seguridad estricta: Row Level Security activado sin políticas públicas.
--- Todo el acceso pasa por las Vercel Functions con SUPABASE_SERVICE_ROLE_KEY,
--- garantizando que comprobantes, audios y chats jamás sean legibles públicamente.
 alter table public.asesoria_sessions enable row level security;
 alter table public.asesoria_messages enable row level security;
 

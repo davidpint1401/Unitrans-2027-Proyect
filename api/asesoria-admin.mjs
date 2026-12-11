@@ -1,4 +1,4 @@
-/* Vercel Function — Panel de Supervisión de David Pinto (aprobación de pagos + intervención en chat) */
+/* Vercel Function — Panel de Supervisión de David Pinto (aprobar, cerrar con despedida, pausar IA y responder) */
 import crypto from 'node:crypto';
 import {
   isBackendConfigured,
@@ -9,7 +9,7 @@ import {
   uploadPrivateFile,
   hydrateSession
 } from './_lib/supabase.mjs';
-import { WELCOME_STEP_1 } from './_lib/knowledge.mjs';
+import { buildWelcomeMessage, buildClosingMessage } from './_lib/knowledge.mjs';
 
 export async function POST(request) {
   if (!isBackendConfigured()) {
@@ -39,10 +39,12 @@ export async function POST(request) {
     if (!sessionId) return jsonResponse({ error: 'Falta session_id' }, 400);
 
     if (action === 'approve') {
-      const { error: upErr } = await sb
+      const { data: ses, error: upErr } = await sb
         .from('asesoria_sessions')
         .update({ status: 'approved', admin_note: '' })
-        .eq('id', sessionId);
+        .eq('id', sessionId)
+        .select('*')
+        .single();
       if (upErr) throw upErr;
 
       const { data: existing } = await sb
@@ -55,9 +57,26 @@ export async function POST(request) {
         await sb.from('asesoria_messages').insert({
           session_id: sessionId,
           sender_role: 'ai',
-          content_text: WELCOME_STEP_1
+          content_text: buildWelcomeMessage(ses)
         });
       }
+      return jsonResponse({ ok: true });
+    }
+
+    if (action === 'close') {
+      const { data: ses, error: upErr } = await sb
+        .from('asesoria_sessions')
+        .update({ status: 'closed' })
+        .eq('id', sessionId)
+        .select('*')
+        .single();
+      if (upErr) throw upErr;
+
+      await sb.from('asesoria_messages').insert({
+        session_id: sessionId,
+        sender_role: 'david',
+        content_text: buildClosingMessage(ses)
+      });
       return jsonResponse({ ok: true });
     }
 

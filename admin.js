@@ -1,4 +1,8 @@
-/* Fundación Unitrans — Panel de Supervisión de David Pinto (Aprobación de pagos + Chat supervisado) */
+/* Fundación Unitrans — Panel de Supervisión de David Pinto
+ * - Aprobación de pagos con vista previa de comprobante + recordatorio .ics para David
+ * - Supervisión en vivo de chats (activos y finalizados/guardados)
+ * - Botón "Cerrar con despedida" que envía el cierre motivador y mantiene el chat guardado para siempre
+ */
 (function () {
   'use strict';
 
@@ -7,16 +11,31 @@
   var TOKEN_KEY = 'unitrans-admin-token';
   var $ = function (id) { return document.getElementById(id); };
 
-  var WELCOME_STEP_1 = '¡Tu pago fue aprobado! Bienvenidx a tu asesoría paso a paso con Fundación Unitrans.\n\nVamos a ir en orden y sin apuros. Empecemos por el Paso 1 (Psicología y Aval):\n• Se requieren mínimo 4 sesiones de acompañamiento psicológico (con nuestros 4 psicólogos activos a $20/sesión, o con un profesional externo).\n• El aval psicológico es un informe médico-legal válido que funciona como tu "cédula médica" en Venezuela. Si lo tramitas por fuera debe incluir: nombre legal, identidad autopercibida, el término "disforia de género" y sello húmedo.\n• Consejo de David: llévalo siempre en digital en tu teléfono.\n\n¿Ya tienes aval psicológico, estás yendo a terapia o empiezas desde cero? Puedes escribirme o grabar una nota de voz.';
+  var construirBienvenidaLocal = function (s) {
+    var nombre = (s && s.user_name) ? s.user_name : 'bienvenidx';
+    return '¡Hola ' + nombre + '! Antes de empezar quiero recordarte algo muy importante: esta sesión tiene un tiempo mínimo de 60 minutos, pero puede ser un poquito más o un poquito menos dependiendo de todas las dudas que tengas. Aquí no hay apuro, mi interés es que salgas con todo clarísimo.\n\n' +
+      '¡Bienvenidx a tu espacio de asesoría en Fundación Unitrans! Soy David Pinto, hombre trans, director de la Fundación y llevo 8 años en este camino. Vamos a recorrer tu ruta paso a paso y al final de cada paso me cuentas todas tus preguntas.\n\n' +
+      'Empecemos con el PASO 1 · Acompañamiento Psicológico y Aval:\n' +
+      '• Mínimo 4 sesiones de acompañamiento psicológico (con nuestros 4 psicólogos activos a $20/sesión online, o con un psicólogo externo).\n' +
+      '• El aval psicológico es un informe médico-legal válido que funciona como tu "cédula médica" en Venezuela. Si es externo debe incluir: nombre legal, identidad autopercibida, el término clínico "disforia de género" y sello húmedo.\n' +
+      '• Consejo mío de oro: guárdalo siempre en digital en tu teléfono como respaldo.\n\n' +
+      'Cuéntame (por texto o grabando una nota de voz): ¿ya tienes aval psicológico, estás yendo a terapia o empiezas desde cero? ¿Tienes alguna duda sobre este Paso 1?';
+  };
+
+  var construirCierreLocal = function (s) {
+    var nombre = (s && s.user_name) ? s.user_name : 'corazón';
+    return '¡Muchísimas felicidades, ' + nombre + '! Quiero aplaudirte de corazón por haber dado este paso tan valiente y hermoso por ti y por tu bienestar.\n\n' +
+      'Recuerda que NO estás solx: tienes una comunidad entera y a Fundación Unitrans acompañándote, queriéndote y apoyándote en cada etapa, a tu propio ritmo. Todo este chat y sus audios quedan guardados aquí en tu Unitrans App para siempre para que vuelvas a revisarlos cuando los necesites.\n\n' +
+      'Te deseo el mayor de los éxitos, muchísima salud, paz y felicidad en tu camino. ¡Un abrazo enorme y cuenta siempre conmigo! — David Pinto · Fundación Unitrans.';
+  };
 
   var state = {
-    mode: 'checking', // 'api' | 'local'
+    mode: 'checking',
     token: '',
     sessions: [],
     selectedId: null,
     activeTab: 'pending',
     pollTimer: null,
-    recorder: null,
     audioChunks: [],
     recordTimer: null
   };
@@ -36,7 +55,50 @@
     } catch (e) { return ''; }
   };
 
-  /* ---------- IndexedDB local compartido con /app.html para pruebas sin backend ---------- */
+  var descargarIcsAdmin = function (s) {
+    if (!s || !s.preferred_datetime) return;
+    var parts = String(s.preferred_datetime).split(' ');
+    var fecha = parts[0] || '';
+    var hora = parts[1] || '14:00';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return;
+    var dClean = fecha.replace(/-/g, '');
+    var hParts = hora.split(':').map(Number);
+    var dtStart = dClean + 'T' + String(hParts[0] || 14).padStart(2, '0') + String(hParts[1] || 0).padStart(2, '0') + '00';
+    var dtEnd = dClean + 'T' + String((hParts[0] || 14) + 1).padStart(2, '0') + String(hParts[1] || 0).padStart(2, '0') + '00';
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+
+    var ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Fundacion Unitrans//Admin David//ES',
+      'BEGIN:VEVENT',
+      'UID:admin-asesoria-' + s.id + '@fundacionunitrans.vercel.app',
+      'DTSTAMP:' + stamp,
+      'DTSTART;TZID=America/Caracas:' + dtStart,
+      'DTEND;TZID=America/Caracas:' + dtEnd,
+      'SUMMARY:Asesoría Unitrans · ' + (s.user_name || 'Paciente') + ' (' + (s.ruta || '') + ')',
+      'DESCRIPTION:Ubicación: ' + (s.location || 'Caracas') + ' | Tema: ' + (s.tema || '') + ' | Ref: ' + (s.payment_reference || ''),
+      'BEGIN:VALARM',
+      'TRIGGER:-PT30M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:En 30 min tienes asesoría en Unitrans App con ' + (s.user_name || 'paciente'),
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'cita-david-' + fecha + '.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+  };
+
+  /* ---------- IndexedDB local compartido ---------- */
   var openLocalDb = function () {
     return new Promise(function (resolve, reject) {
       var req = indexedDB.open(LOCAL_DB, 1);
@@ -73,7 +135,6 @@
     });
   };
 
-  /* ---------- Llamadas API (Producción) con fallback automático a vista previa local ---------- */
   var apiCall = function (payload) {
     return fetch('/api/asesoria-admin', {
       method: 'POST',
@@ -116,7 +177,7 @@
         state.mode = 'local';
         var note = $('adm-mode-note');
         note.hidden = false;
-        note.textContent = 'Modo vista previa local: conectado a las sesiones de prueba enviadas desde /app.html en este navegador. Al configurar Supabase + Gemini + ADMIN_PASSWORD en Vercel, aprobarás pagos y supervisarás chats desde tu teléfono en tiempo real.';
+        note.textContent = 'Modo vista previa local: conectado a las sesiones de prueba de /app.html en este navegador. En Vercel (con Supabase + Gemini + ADMIN_PASSWORD) aprobarás y supervisarás en vivo desde tu teléfono.';
         return localGetAll().then(function (all) {
           state.sessions = all.sort(function (a, b) {
             return String(b.created_at).localeCompare(String(a.created_at));
@@ -143,7 +204,7 @@
         target.messages.push({
           id: 'm-' + Date.now().toString(36),
           sender_role: 'ai',
-          content_text: WELCOME_STEP_1,
+          content_text: construirBienvenidaLocal(target),
           audio_url: '',
           created_at: new Date().toISOString()
         });
@@ -151,6 +212,16 @@
     } else if (action === 'reject') {
       target.status = 'rejected';
       target.admin_note = (extra && extra.reason) || 'Comprobante no verificado.';
+    } else if (action === 'close') {
+      target.status = 'closed';
+      target.messages = target.messages || [];
+      target.messages.push({
+        id: 'm-' + Date.now().toString(36),
+        sender_role: 'david',
+        content_text: construirCierreLocal(target),
+        audio_url: '',
+        created_at: new Date().toISOString()
+      });
     } else if (action === 'toggle_ai') {
       target.ai_enabled = !(target.ai_enabled !== false);
     } else if (action === 'set_step') {
@@ -182,7 +253,7 @@
 
   var renderWorkspace = function () {
     var pending = state.sessions.filter(function (s) { return s.status === 'pending'; });
-    var active = state.sessions.filter(function (s) { return s.status === 'approved'; });
+    var active = state.sessions.filter(function (s) { return s.status === 'approved' || s.status === 'closed'; });
 
     $('adm-count-pending').textContent = String(pending.length);
     $('adm-count-active').textContent = String(active.length);
@@ -225,11 +296,13 @@
       var dl = document.createElement('dl');
       dl.className = 'service-meta';
       [
+        ['Ubicación', s.location || 'Caracas'],
         ['Tema', s.tema],
+        s.preferred_datetime ? ['Fecha/hora pedida', s.preferred_datetime] : null,
         ['Método', s.payment_method === 'bs' ? 'Bancamiga (Bolívares)' : 'Binance Pay (USDT)'],
         ['Referencia', s.payment_reference],
         ['Enviado', formatFechaHora(s.created_at)]
-      ].forEach(function (pair) {
+      ].filter(Boolean).forEach(function (pair) {
         var d = document.createElement('div');
         var dt = document.createElement('dt');
         dt.textContent = pair[0];
@@ -257,17 +330,26 @@
         });
       });
 
+      if (s.preferred_datetime) {
+        var btnIcs = document.createElement('button');
+        btnIcs.type = 'button';
+        btnIcs.className = 'btn btn-outline btn--sm';
+        btnIcs.textContent = 'Agendar (.ics)';
+        btnIcs.addEventListener('click', function () { descargarIcsAdmin(s); });
+        actions.appendChild(btnIcs);
+      }
+
       var btnNo = document.createElement('button');
       btnNo.type = 'button';
       btnNo.className = 'btn btn-outline btn--sm';
       btnNo.textContent = 'Rechazar';
       btnNo.addEventListener('click', function () {
-        var motivo = window.prompt('Motivo breve para el paciente (ej. referencia no coincide):', 'No pudimos verificar el pago. Revisa la referencia y sube nuevamente la captura.');
+        var motivo = window.prompt('Motivo breve para el paciente:', 'No pudimos verificar el pago. Revisa la referencia y sube nuevamente la captura.');
         if (motivo === null) return;
         accionSesion(s.id, 'reject', { reason: motivo });
       });
 
-      actions.appendChild(btnOk);
+      actions.insertBefore(btnOk, actions.firstChild);
       actions.appendChild(btnNo);
       info.appendChild(actions);
       card.appendChild(info);
@@ -312,7 +394,8 @@
       st.textContent = s.user_name + ' (' + s.ruta + ')';
       var sub = document.createElement('span');
       sub.className = 'small muted';
-      sub.textContent = 'Paso ' + (s.current_step || 1) + ' · ' + (s.ai_enabled !== false ? 'IA activa' : 'Solo David');
+      sub.textContent = (s.status === 'closed' ? 'Finalizada (guardada)' : 'Paso ' + (s.current_step || 1)) +
+        ' · ' + (s.location || 'Caracas');
       btn.appendChild(st);
       btn.appendChild(sub);
       btn.addEventListener('click', function () {
@@ -327,9 +410,19 @@
 
     $('adm-chat-empty').hidden = true;
     $('adm-chat-active').hidden = false;
-    $('adm-chat-user').textContent = current.user_name + ' · ' + current.ruta;
-    $('adm-chat-meta').textContent = current.tema + ' · Ref pago: ' + current.payment_reference;
+    $('adm-chat-user').textContent = current.user_name + ' · ' + current.ruta + ' · ' + (current.location || 'Caracas');
+    $('adm-chat-meta').textContent = current.tema +
+      (current.preferred_datetime ? ' · Cita: ' + current.preferred_datetime : '') +
+      ' · Ref: ' + current.payment_reference;
     $('adm-step-select').value = String(current.current_step || 1);
+
+    var btnIcs = $('adm-btn-ics');
+    if (btnIcs) btnIcs.hidden = !current.preferred_datetime;
+
+    var btnClose = $('adm-close-session');
+    if (btnClose) {
+      btnClose.hidden = current.status === 'closed';
+    }
 
     var btnAi = $('adm-toggle-ai');
     var aiOn = current.ai_enabled !== false;
@@ -346,7 +439,7 @@
       author.className = 'chat-msg__author';
       var label = msg.sender_role === 'user'
         ? current.user_name
-        : (msg.sender_role === 'david' ? 'David Pinto (tú)' : 'Guía IA Unitrans');
+        : (msg.sender_role === 'david' ? 'David Pinto (manual)' : 'David IA (asistente)');
       author.textContent = label + (msg.created_at ? ' · ' + formatFechaHora(msg.created_at) : '');
       wrap.appendChild(author);
 
@@ -424,6 +517,17 @@
     if (state.selectedId) accionSesion(state.selectedId, 'toggle_ai');
   });
 
+  $('adm-btn-ics').addEventListener('click', function () {
+    var current = state.sessions.find(function (x) { return x.id === state.selectedId; });
+    if (current) descargarIcsAdmin(current);
+  });
+
+  $('adm-close-session').addEventListener('click', function () {
+    if (!state.selectedId) return;
+    if (!window.confirm('¿Finalizar esta asesoría enviando el mensaje de despedida motivador? El usuario conservará siempre todo el chat y los audios para releerlos.')) return;
+    accionSesion(state.selectedId, 'close');
+  });
+
   $('adm-step-select').addEventListener('change', function () {
     if (state.selectedId) accionSesion(state.selectedId, 'set_step', { step: $('adm-step-select').value });
   });
@@ -488,7 +592,6 @@
     });
   });
 
-  // Restaurar sesión activa en la misma pestaña
   try {
     var saved = sessionStorage.getItem(TOKEN_KEY);
     if (saved) entrar(saved).catch(function () { /* pedir login */ });

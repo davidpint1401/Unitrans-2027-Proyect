@@ -199,13 +199,12 @@
               <div class="seg-summary__top">
                 <div>
                   <h3 id="seg-precios-title">Precios actualizados de tus hormonas hoy</h3>
-                  <p class="small">Consultados automáticamente desde cada farmacia aliada con la tasa oficial del BCV. Toca el nombre de la farmacia para ir al enlace oficial.</p>
+                  <p class="small" id="seg-precios-perfil-nota">Elige tu perfil para ver únicamente los medicamentos y precios BCV que corresponden a tu camino.</p>
                 </div>
-                <div class="filter-bar mt-0" role="group" aria-label="Filtrar precios de hormonas">
-                  <button class="filter-chip" type="button" data-seg-precio-filtro="auto" aria-pressed="true">Mi esquema</button>
-                  <button class="filter-chip" type="button" data-seg-precio-filtro="fem" aria-pressed="false">Mujeres trans</button>
-                  <button class="filter-chip" type="button" data-seg-precio-filtro="masc" aria-pressed="false">Hombres trans</button>
-                  <button class="filter-chip" type="button" data-seg-precio-filtro="all" aria-pressed="false">Todos</button>
+                <div class="filter-bar mt-0" role="group" aria-label="Elegir tu perfil hormonal">
+                  <button class="filter-chip" type="button" data-seg-identidad="mtf" aria-pressed="false">Mujer trans (MTF)</button>
+                  <button class="filter-chip" type="button" data-seg-identidad="ftm" aria-pressed="false">Hombre trans (FTM)</button>
+                  <button class="filter-chip" type="button" data-seg-identidad="nb" aria-pressed="false">No binarix (ambos)</button>
                 </div>
               </div>
               <p class="rate-bar mt-0" id="seg-precios-tasa" hidden></p>
@@ -348,7 +347,7 @@
                 <article class="card">
                   <span class="eyebrow">Asesoría paga · Exclusiva en la App</span>
                   <h3>Solicita tu asesoría paso a paso con David Pinto</h3>
-                  <p class="small">Cuando David verifique y apruebe tu pago, se desbloqueará aquí mismo tu <strong>chat privado con texto y notas de voz</strong> donde recibirás toda la guía paso a paso (FTM, MTF o no binaria), analizando tus respuestas junto a la IA supervisada en vivo por David.</p>
+                  <p class="small">La sesión dura un <strong>mínimo de 60 minutos</strong> (puede ser un poco más o menos según tus dudas) y queda <strong>guardada para siempre</strong> en tu cuenta para que puedas releerla y volver a escuchar los audios cuando quieras. Cuando David apruebe tu pago, se abrirá tu chat privado aquí mismo.</p>
 
                   <form class="mod-form" id="as-form-request" novalidate>
                     <div class="field-grid">
@@ -367,16 +366,39 @@
                       </div>
                     </div>
 
-                    <div class="field">
-                      <label for="as-tema">Tema principal que quieres resolver <span class="req" aria-hidden="true">*</span></label>
-                      <select id="as-tema" required>
-                        <option value="Inicio de TRH y ruta completa">Inicio de TRH y ruta completa (WPATH SOC-8)</option>
-                        <option value="Especialistas, horarios y costos">Especialistas, horarios y costos</option>
-                        <option value="Convenios PLAFAM / VIHvos / Divacún">Convenios PLAFAM / VIHvos / Divacún</option>
-                        <option value="Cirugía y requisitos (Hospital Vargas / Argentina)">Cirugía y requisitos (Hospital Vargas / Argentina)</option>
-                        <option value="Legal / SAIME / Aval psicológico">Legal / SAIME / Aval psicológico</option>
-                        <option value="Dudas generales">Dudas generales sobre mi proceso</option>
-                      </select>
+                    <div class="field-grid">
+                      <div class="field">
+                        <label for="as-ubicacion">¿Dónde te encuentras? <span class="req" aria-hidden="true">*</span></label>
+                        <select id="as-ubicacion" required>
+                          <option value="Caracas">Vivo en Caracas</option>
+                          <option value="Puede viajar a Caracas">Estoy fuera, pero puedo viajar a Caracas</option>
+                          <option value="Fuera de Caracas">Fuera de Caracas (otro estado de Venezuela)</option>
+                          <option value="Fuera de Venezuela">Fuera de Venezuela</option>
+                        </select>
+                        <p class="field-help">Personaliza los pasos 2 y 3 (especialistas en Caracas vs. atención en tu ciudad).</p>
+                      </div>
+                      <div class="field">
+                        <label for="as-tema">Tema principal <span class="req" aria-hidden="true">*</span></label>
+                        <select id="as-tema" required>
+                          <option value="Inicio de TRH y ruta completa">Inicio de TRH y ruta completa (WPATH SOC-8)</option>
+                          <option value="Especialistas, horarios y costos">Especialistas, horarios y costos</option>
+                          <option value="Convenios PLAFAM / VIHvos / Divacún">Convenios PLAFAM / VIHvos / Divacún</option>
+                          <option value="Cirugía y requisitos (Hospital Vargas / Argentina)">Cirugía y requisitos (Hospital Vargas / Argentina)</option>
+                          <option value="Legal / SAIME / Aval psicológico">Legal / SAIME / Aval psicológico</option>
+                          <option value="Dudas generales">Dudas generales sobre mi proceso</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label for="as-fecha-cita">Fecha preferida para tu asesoría (L–V) <span class="req" aria-hidden="true">*</span></label>
+                        <input id="as-fecha-cita" type="date" required>
+                      </div>
+                      <div class="field">
+                        <label for="as-hora-cita">Hora preferida (11:00 am – 6:00 pm) <span class="req" aria-hidden="true">*</span></label>
+                        <input id="as-hora-cita" type="time" min="11:00" max="18:00" value="14:00" required>
+                      </div>
                     </div>
 
                     <div class="field">
@@ -461,21 +483,28 @@
                 <dl class="service-meta" id="as-pending-meta"></dl>
                 <div class="seg-actions-row">
                   <button class="btn btn-primary btn--sm" type="button" id="as-btn-refresh">Comprobar si ya fue aprobado</button>
+                  <button class="btn btn-outline btn--sm" type="button" id="as-btn-ics-pending" hidden>Guardar recordatorio de mi cita (.ics)</button>
                   <button class="btn btn-outline btn--sm" type="button" id="as-btn-new-request" hidden>Enviar nuevo comprobante</button>
                 </div>
                 <p class="form-status" id="as-pending-status" role="status" aria-live="polite"></p>
               </article>
 
-              <!-- ESTADO C: CHAT PRIVADO APROBADO (TEXTO + AUDIOS + PASO A PASO + IA SUPERVISADA POR DAVID) -->
+              <!-- ESTADO C: CHAT PRIVADO APROBADO O GUARDADO PERMANENTE -->
               <article class="card paid-chat" id="as-view-chat" hidden>
                 <div class="paid-chat__header">
                   <div>
-                    <span class="eyebrow">Asesoría aprobada · Supervisada por David Pinto</span>
-                    <h3 id="as-chat-title">Tu sesión paso a paso</h3>
-                    <p class="small muted" id="as-chat-subtitle">Escribe o graba notas de voz aquí mismo. Analizamos tus respuestas paso por paso y David supervisa el chat contigo.</p>
+                    <span class="eyebrow" id="as-chat-eyebrow">Asesoría con David Pinto · Fundación Unitrans</span>
+                    <h3 id="as-chat-title">Tu sesión paso a paso con David</h3>
+                    <p class="small muted" id="as-chat-subtitle">Espacio personal de David Pinto (asistencia inmediata supervisada por David). Tu chat y audios quedan guardados aquí siempre para que vuelvas a consultarlos.</p>
                   </div>
-                  <button class="btn btn-outline btn--sm" type="button" id="as-btn-sync">Actualizar chat</button>
+                  <div class="seg-actions-row mt-0">
+                    <button class="btn btn-outline btn--sm" type="button" id="as-btn-ics-chat" hidden>Recordatorio (.ics)</button>
+                    <button class="btn btn-outline btn--sm" type="button" id="as-btn-expand">Pantalla grande</button>
+                    <button class="btn btn-outline btn--sm" type="button" id="as-btn-sync">Actualizar</button>
+                  </div>
                 </div>
+
+                <p class="notice notice--info small" id="as-closed-banner" hidden>Esta asesoría ya concluyó, pero todo tu historial de mensajes y audios queda guardado aquí para siempre para que puedas volver a leerlo o escucharlo cuando quieras.</p>
 
                 <ol class="step-progress" id="as-step-bar" aria-label="Progreso de tu asesoría paso a paso">
                   <li data-chat-step="1"><span>1</span> Psicología y aval</li>
@@ -484,12 +513,13 @@
                   <li data-chat-step="4"><span>4</span> Cirugía, legal y cuidados</li>
                 </ol>
 
-                <div class="chat-log paid-chat__log" id="as-chat-log" role="log" aria-live="polite" aria-label="Mensajes de tu asesoría privada"></div>
+                <div class="chat-log paid-chat__log" id="as-chat-log" role="log" aria-live="polite" aria-label="Mensajes de tu asesoría privada con David"></div>
 
                 <div class="paid-chat__quick" id="as-chat-quick">
-                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Todo claro en este paso, pasemos al siguiente paso.">Todo claro, siguiente paso</button>
+                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Todo súper claro en este paso, ¡avancemos al siguiente paso!">Todo claro, siguiente paso</button>
                   <button class="filter-chip chat-chip" type="button" data-quick-reply="Tengo una duda sobre este paso antes de avanzar.">Tengo una duda aquí</button>
-                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Ya tengo aval psicológico externo, ¿qué requisitos debe cumplir?">Ya tengo aval externo</button>
+                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Ya tengo aval psicológico externo, ¿qué debe decir para que sea válido?">Ya tengo aval externo</button>
+                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Ya terminamos todos los pasos, no tengo más dudas por ahora. ¡Muchas gracias!">Cerrar sesión (sin más dudas)</button>
                 </div>
 
                 <!-- Grabador de audio nativo dentro de la App -->

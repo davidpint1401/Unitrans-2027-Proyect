@@ -227,6 +227,7 @@
       v: 1,
       uid: uid,
       updatedAt: new Date().toISOString(),
+      identidadRuta: '', // 'mtf' | 'ftm' | 'nb'
       regimen: {
         preset: '',
         nombre: '',
@@ -294,6 +295,7 @@
         v: 1,
         uid: uid,
         updatedAt: data.updatedAt || base.updatedAt,
+        identidadRuta: data.identidadRuta || '',
         regimen: Object.assign(base.regimen, data.regimen || {}),
         dosisHistorial: Array.isArray(data.dosisHistorial) ? data.dosisHistorial : [],
         citas: Array.isArray(data.citas) ? data.citas : [],
@@ -634,9 +636,34 @@
     });
   };
 
+  var resolverIdentidadRuta = function () {
+    if (!state.profile) return '';
+    if (state.profile.identidadRuta) return state.profile.identidadRuta;
+    var preset = state.profile.regimen && state.profile.regimen.preset;
+    if (preset === 'mtf-valerato' || preset === 'mtf-cipionato') return 'mtf';
+    if (preset === 'ftm-enantato' || preset === 'ftm-undecanoato') return 'ftm';
+    return '';
+  };
+
+  var renderIdentidadUI = function () {
+    var ruta = resolverIdentidadRuta();
+    root.querySelectorAll('[data-seg-identidad]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-seg-identidad') === ruta));
+    });
+
+    // Sincronizar también el selector de ruta en el formulario de Asesoría
+    var asRuta = $('as-ruta');
+    if (asRuta && ruta) {
+      if (ruta === 'ftm') asRuta.value = 'FTM';
+      else if (ruta === 'mtf') asRuta.value = 'MTF';
+      else if (ruta === 'nb') asRuta.value = 'No binario';
+    }
+  };
+
   var renderPreciosHormonas = function () {
     var box = $('seg-precios-lista');
     var tasaEl = $('seg-precios-tasa');
+    var notaEl = $('seg-precios-perfil-nota');
     if (!box) return;
 
     var precios = state.preciosData;
@@ -657,18 +684,29 @@
       tasaEl.hidden = false;
     }
 
-    var preset = state.profile && state.profile.regimen ? state.profile.regimen.preset : '';
-    var filtro = state.preciosFiltro;
+    var identidad = resolverIdentidadRuta();
+    if (!identidad) {
+      if (notaEl) notaEl.textContent = 'Elige tu perfil arriba (Mujer trans MTF, Hombre trans FTM o Persona no binaria) para mostrarte exactamente los precios de tus hormonas.';
+      box.textContent = '';
+      var pSel = document.createElement('p');
+      pSel.className = 'small muted';
+      pSel.textContent = 'Selecciona tu perfil (MTF, FTM o No binario) para ver los medicamentos y precios actualizados que corresponden a tu camino.';
+      box.appendChild(pSel);
+      return;
+    }
+
     var productos = fuentes.productos.filter(function (prod) {
-      if (filtro === 'fem') return prod.grupo === 'fem';
-      if (filtro === 'masc') return prod.grupo === 'masc';
-      if (filtro === 'all') return true;
-      // Modo automático: filtra según el esquema configurado por la persona
-      var sugeridos = REGIMEN_PRODUCTOS[preset];
-      return sugeridos ? sugeridos.indexOf(prod.id) > -1 : true;
+      if (identidad === 'mtf') return prod.grupo === 'fem';
+      if (identidad === 'ftm') return prod.grupo === 'masc';
+      // Persona no binaria ve ambas opciones (MTF y FTM)
+      return true;
     });
 
-    if (!productos.length) productos = fuentes.productos;
+    if (notaEl) {
+      if (identidad === 'mtf') notaEl.textContent = 'Precios personalizados para tu perfil: solo hormonas MTF (Valerato de Estradiol / Espironolactona).';
+      else if (identidad === 'ftm') notaEl.textContent = 'Precios personalizados para tu perfil: solo hormonas FTM (Enantato y Undecanoato de Testosterona).';
+      else notaEl.textContent = 'Precios personalizados para tu perfil no binario: ves todas las opciones disponibles (MTF y FTM).';
+    }
 
     box.textContent = '';
     productos.forEach(function (prod) {
@@ -1136,6 +1174,7 @@
 
     if (logged) {
       renderTabs();
+      renderIdentidadUI();
       renderHormonas();
       renderPreciosHormonas();
       renderCitas();
@@ -1378,8 +1417,13 @@
         return;
       }
 
+      var presetVal = $('seg-preset').value || 'custom';
+      if (!state.profile.identidadRuta) {
+        if (presetVal === 'mtf-valerato' || presetVal === 'mtf-cipionato') state.profile.identidadRuta = 'mtf';
+        else if (presetVal === 'ftm-enantato' || presetVal === 'ftm-undecanoato') state.profile.identidadRuta = 'ftm';
+      }
       state.profile.regimen = {
-        preset: $('seg-preset').value || 'custom',
+        preset: presetVal,
         nombre: nombre,
         frecuenciaDias: Math.round(freq),
         ultimaDosis: ultima,
@@ -1387,6 +1431,7 @@
         bloqueador: bloq
       };
       guardarPerfil(state.profile);
+      renderIdentidadUI();
       renderHormonas();
       renderPreciosHormonas();
       verificarAlertasYNotificaciones();
@@ -1643,15 +1688,38 @@
     });
   }
 
-  /* ---------- Eventos: Filtro de precios dentro del seguimiento ---------- */
-  root.querySelectorAll('[data-seg-precio-filtro]').forEach(function (btn) {
+  /* ---------- Eventos: Selector de perfil (MTF / FTM / No binario) ---------- */
+  root.querySelectorAll('[data-seg-identidad]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      state.preciosFiltro = btn.getAttribute('data-seg-precio-filtro') || 'auto';
-      root.querySelectorAll('[data-seg-precio-filtro]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
+      if (!state.profile) return;
+      state.profile.identidadRuta = btn.getAttribute('data-seg-identidad') || '';
+      guardarPerfil(state.profile);
+      renderIdentidadUI();
       renderPreciosHormonas();
     });
+  });
+
+  // Permite a app-asesoria.js agregar automáticamente una cita de asesoría a los recordatorios locales
+  window.addEventListener('unitrans:add-asesoria-reminder', function (ev) {
+    if (!state.profile || !ev.detail || !ev.detail.fecha) return;
+    var exists = state.profile.citas.some(function (c) {
+      return c.categoria === 'asesoria' && c.fecha === ev.detail.fecha && c.hora === (ev.detail.hora || '');
+    });
+    if (exists) return;
+    state.profile.citas.push({
+      id: uidAleatorio(),
+      categoria: 'asesoria',
+      titulo: 'Asesoría personalizada con David Pinto (mín. 60 min)',
+      especialista: 'David Pinto · Unitrans App',
+      fecha: ev.detail.fecha,
+      hora: ev.detail.hora || '11:00',
+      modalidad: 'Unitrans App',
+      nota: 'Sesión paso a paso con texto y notas de voz dentro de Unitrans App.',
+      completada: false
+    });
+    guardarPerfil(state.profile);
+    renderCitas();
+    verificarAlertasYNotificaciones();
   });
 
   /* ---------- Inicialización automática si ya inició sesión ---------- */

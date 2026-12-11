@@ -1,30 +1,25 @@
-# Activar Asesoría Paga en Vivo (Supabase + Google Gemini + Vercel)
+# Activar Asesoría Paga en Vivo + Notificaciones a David (Supabase + Gemini + Vercel)
 
-Tu proyecto de Supabase ya está identificado: **`https://qflayyqcgixstpmqyjxf.supabase.co`**.
-Como este sitio es **HTML/CSS/JS puro + Vercel Node.js Functions** (no Next.js), **no** necesitas `@supabase/ssr` ni `page.tsx`/`middleware.ts`: ya conectamos el cliente oficial `@supabase/supabase-js` directo en el servidor (`api/_lib/supabase.mjs`) con RLS bloqueado para el público.
+Tu proyecto de Supabase: **`https://qflayyqcgixstpmqyjxf.supabase.co`**.
 
-Sigue estos 3 pasos rápidos:
+## 1. Ejecutar el esquema en Supabase (1 minuto)
+1. Abre Supabase (`qflayyqcgixstpmqyjxf`) → **SQL Editor → New Query**.
+2. Pega y ejecuta completo [`supabase/schema.sql`](supabase/schema.sql) (es seguro re-ejecutarlo: agrega las columnas `location` y `preferred_datetime` si ya habías creado las tablas).
+3. En **Project Settings → API Keys**, copia tu **Secret key** (`sb_secret_...`).
 
-## 1. Crear tablas y buckets privados en Supabase (1 minuto)
-1. Abre tu proyecto en Supabase (`qflayyqcgixstpmqyjxf`) → **SQL Editor → New Query**.
-2. Pega y ejecuta el contenido completo de [`supabase/schema.sql`](supabase/schema.sql).
-   - Crea `asesoria_sessions`, `asesoria_messages` (con **Row Level Security** sin acceso público) y los buckets privados `asesoria-comprobantes` y `asesoria-audios`.
-3. En **Project Settings → API Keys**, copia tu **Secret key** (`sb_secret_...`, antes llamada `service_role`). *Nunca la pongas en archivos públicos del frontend.*
-
-## 2. Obtener tu clave de Google Gemini API (1 minuto)
-1. Entra a [Google AI Studio](https://aistudio.google.com/apikey) y crea una API Key.
-2. Usa `gemini-2.5-flash` por defecto, que escucha y analiza notas de voz (`.webm`/`.ogg`/`.m4a`) directamente sin costo extra de transcripción.
-
-## 3. Agregar las 4 variables de entorno en Vercel (1 minuto)
-En tu proyecto de Vercel (`fundacionunitrans`) ve a **Settings → Environment Variables** y agrega:
-
+## 2. Variables obligatorias en Vercel (`Settings → Environment Variables`)
 | Variable | Valor |
 |---|---|
 | `SUPABASE_URL` | `https://qflayyqcgixstpmqyjxf.supabase.co` |
 | `SUPABASE_SECRET_KEY` | Tu clave `sb_secret_...` de Supabase |
-| `GEMINI_API_KEY` | Tu clave de Google AI Studio |
-| `ADMIN_PASSWORD` | Una contraseña larga y segura solo para ti (`/admin.html`) |
+| `GEMINI_API_KEY` | Tu clave `AIza...` de Google AI Studio |
+| `ADMIN_PASSWORD` | Tu clave privada para `/admin.html` |
 
-Haz **Redeploy** (o sube los cambios a GitHub) y listo:
-- Tus usuarixs descargan Unitrans App desde la web y usan `/app.html`.
-- Tú apruebas pagos de 15.000 Bs / $10 USDT y supervisas chats con texto y audios desde `/admin.html`.
+## 3. Notificaciones automáticas a tu Telegram (instantáneas)
+Para que te llegue un aviso al instante en tu teléfono cada vez que alguien suba un comprobante de pago (o te escriba cuando la IA está pausada), necesitas estas dos variables en Vercel (`Production`):
+
+1. **`TELEGRAM_BOT_TOKEN`**: el token que te dio **`@BotFather`** al crear el bot.
+2. **`TELEGRAM_ADMIN_CHAT_ID`**: tu ID numérico de Telegram.
+   - Primero abre el chat de tu nuevo bot en Telegram y pulsa **Iniciar** (o envía `/start`) para que el bot tenga permiso de escribirte.
+   - Luego busca **`@userinfobot`** en Telegram, envíale `/start` y copia el número que aparece en `Id:` (por ejemplo `123456789`).
+   - Pégalo en Vercel como **`TELEGRAM_ADMIN_CHAT_ID`** (en `Production`).

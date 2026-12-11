@@ -1,4 +1,4 @@
-/* Vercel Function — Estado de asesoría y envío de comprobante de pago (Web API) */
+/* Vercel Function — Estado de asesoría y envío de comprobante con aviso inmediato a David */
 import crypto from 'node:crypto';
 import {
   isBackendConfigured,
@@ -8,6 +8,9 @@ import {
   uploadPrivateFile,
   hydrateSession
 } from './_lib/supabase.mjs';
+import { notifyDavid } from './_lib/notify.mjs';
+
+const VALID_LOCATIONS = ['Caracas', 'Puede viajar a Caracas', 'Fuera de Caracas', 'Fuera de Venezuela'];
 
 export async function GET(request) {
   if (!isBackendConfigured()) {
@@ -48,7 +51,9 @@ export async function POST(request) {
     const uid = String(body.user_uid || '').trim().slice(0, 64);
     const userName = String(body.user_name || '').trim().slice(0, 80);
     const ruta = ['FTM', 'MTF', 'No binario', 'General'].includes(body.ruta) ? body.ruta : 'General';
+    const location = VALID_LOCATIONS.includes(body.location) ? body.location : 'Caracas';
     const tema = String(body.tema || '').trim().slice(0, 120);
+    const preferredDatetime = String(body.preferred_datetime || '').trim().slice(0, 32);
     const method = body.payment_method === 'usdt' ? 'usdt' : 'bs';
     const amount = String(body.payment_amount || '').trim().slice(0, 40);
     const ref = String(body.payment_reference || '').trim().slice(0, 50);
@@ -75,7 +80,9 @@ export async function POST(request) {
         user_uid: uid,
         user_name: userName,
         ruta,
+        location,
         tema,
+        preferred_datetime: preferredDatetime,
         payment_method: method,
         payment_amount: amount,
         payment_reference: ref,
@@ -88,6 +95,17 @@ export async function POST(request) {
       .single();
 
     if (error) throw error;
+
+    await notifyDavid({
+      subject: 'Nueva solicitud de asesoría pendiente en Unitrans App',
+      text:
+        `Persona: ${userName} (${ruta})\n` +
+        `Ubicación: ${location}\n` +
+        `Fecha/hora pedida: ${preferredDatetime || 'Por coordinar'}\n` +
+        `Pago: ${amount} · Ref: ${ref}\n\n` +
+        `Revisa el comprobante y aprueba aquí: https://fundacionunitrans.vercel.app/admin.html`
+    });
+
     const session = created ? await hydrateSession(created, false) : null;
     return jsonResponse({ backendReady: true, session }, 201);
   } catch {

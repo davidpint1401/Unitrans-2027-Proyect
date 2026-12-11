@@ -1,14 +1,15 @@
 /* Fundación Unitrans — Módulo de Asesoría Paga Exclusiva en Unitrans App
  *
- * Flujo:
- * 1. Bloqueado por defecto hasta que David Pinto apruebe el pago (15.000 Bs / $10 USDT).
- * 2. La persona sube su comprobante y referencia -> estado "pending".
- * 3. Al ser aprobado por David en /admin.html -> se abre el chat paso a paso con texto y
- *    grabación de notas de voz (MediaRecorder) + análisis con IA (Gemini en /api/asesoria-ai)
- *    + supervisión e intervención en vivo de David.
- * 4. Funciona automáticamente contra /api/asesoria (Vercel + Supabase + Gemini) en producción,
- *    y ofrece modo prueba local (IndexedDB compartido con /admin.html) en localhost mientras
- *    se configuran las variables de entorno.
+ * Características:
+ * - Bloqueado hasta aprobación de pago por David Pinto (15.000 Bs / $10 USDT).
+ * - Personalizado por ruta (FTM / MTF / No binario) y ubicación (Caracas / Puede viajar / Fuera de Caracas).
+ * - Recordatorio de cita de asesoría (.ics + integración con Citas médicas de la App).
+ * - Chat amplio (con botón Pantalla grande), texto + notas de voz (MediaRecorder).
+ * - Historial permanente: incluso al finalizar la asesoría, el usuario siempre puede releer
+ *   el chat completo y volver a escuchar todos los audios.
+ * - Tono cálido y cercano de David Pinto, recordando antes de empezar la duración mínima
+ *   de 60 minutos (flexible según dudas), preguntando siempre si hay dudas y cerrando con
+ *   un mensaje súper motivador y lleno de felicitaciones.
  */
 (function () {
   'use strict';
@@ -21,29 +22,143 @@
   var STORE_SESSIONS = 'sessions';
   var $ = function (id) { return document.getElementById(id); };
 
-  var PASOS_TEXTO = {
-    1: {
-      titulo: 'Paso 1 · Acompañamiento psicológico y aval',
-      intro: '¡Tu pago fue aprobado! Bienvenidx a tu asesoría paso a paso. Vamos con calma y sin apuros.\n\nEmpecemos por el Paso 1 (Psicología y Aval):\n• Se requieren mínimo 4 sesiones de acompañamiento psicológico (con nuestros 4 psicólogos activos a $20/sesión, o con un psicólogo externo).\n• El aval psicológico es un informe médico-legal válido que funciona como tu "cédula médica" en Venezuela. Si lo tramitas por fuera, debe incluir: nombre legal, identidad autopercibida, el término "disforia de género" y sello húmedo.\n• Consejo de David: llévalo siempre en digital en tu teléfono.\n\n¿Ya tienes aval psicológico, estás yendo a terapia o empiezas desde cero? Puedes responder por texto o grabando una nota de voz.'
-    },
-    2: {
-      titulo: 'Paso 2 · Salud sexual y reproductiva',
-      introFTM: 'Excelente, avancemos al Paso 2 (Salud sexual y reproductiva · Ruta FTM):\n• Con la Dra. Fabiola Galviz (PLAFAM los jueves o consultorio privado) te haces el chequeo anual: historia ginecológica, citología, ecografía (transvaginal si has tenido penetración o pélvica si no), eco mamario y densitometría ósea.\n• Recuerda: la testosterona NO es un método anticonceptivo. Si te relacionas con personas con capacidad fecundante y no deseas embarazo, conversa sobre un método anticonceptivo sin hormonas.\n\n¿Tienes alguna duda sobre estos exámenes o sobre cómo pedir cita en PLAFAM?',
-      introMTF: 'Excelente, avancemos al Paso 2 (Salud sexual y reproductiva · Ruta MTF):\n• Las mujeres trans realizan un control urológico anual: consulta de urología, evaluación prostática/uretral según indicación y especialmente eco testicular una vez al año.\n• Como Unitrans no tiene urólogo propio, te canalizamos por convenio con el equipo de urología de PLAFAM (sede Los Símbolos o la más cercana).\n• Recuerda: la TRH feminizante tampoco es método anticonceptivo.\n\n¿Tienes alguna duda sobre el chequeo urológico o cómo gestionarlo en PLAFAM?',
-      introGeneral: 'Excelente, avancemos al Paso 2 (Salud sexual y reproductiva):\n• En ruta FTM corresponde chequeo anual de ginecología con la Dra. Fabiola Galviz (PLAFAM o privado: citología, eco pélvico/transvaginal, eco mamario y densitometría ósea).\n• En ruta MTF corresponde chequeo anual de urología vía convenio PLAFAM (incluyendo eco testicular).\n• En todas las rutas la TRH no funciona como anticonceptivo.\n\n¿Tienes dudas sobre este paso?'
-    },
-    3: {
-      titulo: 'Paso 3 · Endocrinología (2 consultas), laboratorios y convenios',
-      intro: 'Pasemos al Paso 3 (Evaluación hormonal y convenios):\n• Son 2 consultas de endocrinología. En la 1era te hacen historia clínica completa (antecedentes de tiroides, hígado, hormonas) y te ordenan laboratorios (puedes usar nuestros convenios VIHvos + CEBLAB/ELVILAB, Corona o PLAFAM). En la 2da revisan resultados, aval y salud sexual/reproductiva.\n• Si algún valor sale alterado, primero se trata médicamente y luego inicias TRH de forma segura.\n• Importante MTF: para el convenio económico de Metzi en PLAFAM solo aplican Dra. Teresa Rossamando o Dra. Dora Millar.\n• Al tener tus 3 documentos (aval + informe + récipe), me los envías para hacerte el enlace con el convenio (PLAFAM en MTF o Droguería Divacún para envíos nacionales en FTM).\n\n¿Qué dudas tienes sobre las consultas, laboratorios o costos de tus hormonas?'
-    },
-    4: {
-      titulo: 'Paso 4 · Cirugía (opcional), Legal/SAIME y Cuidados seguros TRH',
-      intro: 'Llegamos al Paso 4 (Opciones quirúrgicas, derechos SAIME y cuidados TRH):\n• Cirugía (opcional): con el Dr. Juan Carlos Blanco (cirujano plástico y maxilofacial) en Hospital Vargas (pública colaborando con insumos) o privada. Requisitos: mínimo 6 meses de TRH, aval < 1 año y controles al día. (En FTM: mastectomía bilateral + consejo de 6 meses de gimnasio de pecho; en MTF: mamoplastia, feminización facial). Reasignación genital: enlace con el Dr. Javier Belinky en Argentina.\n• SAIME: aún no se puede cambiar el nombre legal en la cédula, pero es ILEGAL que te exijan cambiar tu apariencia en la foto de cédula o pasaporte.\n• Cuidados TRH: nunca te automediques; rota sitios de inyección IM; si usas Undecanoato 4 ml (Testobolic) debe aplicarlo personal de salud muy lento (~2 min) con 30 min de observación.\n\n¿Qué preguntas finales te quedan sobre tu camino? David está supervisando este chat contigo.'
+  var esEnCaracas = function (loc) {
+    return loc === 'Caracas' || loc === 'Puede viajar a Caracas';
+  };
+
+  var construirBienvenidaPaso1 = function (s) {
+    var nombre = (s && s.user_name) ? s.user_name : 'bienvenidx';
+    return '¡Hola ' + nombre + '! Antes de empezar quiero recordarte algo muy importante: esta sesión tiene un tiempo mínimo de 60 minutos, pero puede ser un poquito más o un poquito menos dependiendo de todas las dudas que tengas. Aquí no hay apuro, mi interés es que salgas con todo clarísimo.\n\n' +
+      '¡Bienvenidx a tu espacio de asesoría en Fundación Unitrans! Soy David Pinto, hombre trans, director de la Fundación y llevo 8 años en este camino. Vamos a recorrer tu ruta paso a paso (1. Psicología y aval · 2. Salud sexual y reproductiva · 3. Endocrinología y convenios · 4. Cirugía opcional, SAIME y cuidados seguros) y al final de cada paso me cuentas todas tus preguntas.\n\n' +
+      'Empecemos con el PASO 1 · Acompañamiento Psicológico y Aval:\n' +
+      '• Necesitas un mínimo de 4 sesiones de acompañamiento psicológico (pueden ser más según tu ritmo e historia, porque es un espacio para sentir seguridad antes de cambios médicos que pueden ser irreversibles).\n' +
+      '• Puedes hacerlo con cualquiera de los 4 psicólogos activos de nuestra red ($20 por sesión, modalidad online, capacitados por nuestra coordinadora Lic. Camila Khatcherian) o con tu propio psicólogo o psicóloga externa.\n' +
+      '• ¿Por qué es tan clave este documento? Oficialmente es un informe psicológico médico-legal emitido por un profesional colegiado en Venezuela (en Unitrans le decimos "aval" para hacerlo más cercano). Como en Venezuela aún no hay ley de identidad de género, este aval funciona como tu "cédula médica": es el único documento legal que respalda tu identidad.\n' +
+      '• Si ya tienes o tramitas tu aval con un psicólogo externo, asegúrate de que incluya obligatoriamente: 1) tu nombre legal, 2) tu nombre/identidad autopercibida, 3) el término clínico "disforia de género" y sello húmedo.\n' +
+      '• Consejo mío de oro: apenas tengas tu aval, guárdalo siempre en digital en tu teléfono como respaldo ante cualquier situación incómoda con un ente del Estado.\n' +
+      '• Nota sobre orden y tiempos: no podemos saltarnos pasos, pero sí puedes hacer pasos en simultáneo (por ejemplo, avanzar con psicología mientras vas a tu 1era consulta de endocrinología, sabiendo que para la 2da consulta sí te pedirán el aval y los exámenes).\n\n' +
+      'Cuéntame con confianza (puedes escribirme o grabarme una nota de voz): ¿ya tienes aval psicológico, estás yendo a terapia o empiezas desde cero? ¿Tienes alguna duda sobre este Paso 1 antes de avanzar?';
+  };
+
+  var construirPaso2 = function (s) {
+    var enCcs = esEnCaracas(s.location);
+    var ruta = s.ruta || 'General';
+
+    if (ruta === 'FTM') {
+      var dondeFtm = enCcs
+        ? 'Como estás en Caracas (o puedes venir a Caracas), cuentas directamente con nuestra ginecóloga aliada, la Dra. Fabiola Galviz (especialista en ginecología y fertilidad humana). Tiene dos modalidades: en PLAFAM los jueves (con las tarifas publicadas en la web de PLAFAM, pestaña Combos) o en su consultorio privado (cita previa al +58 414-2835278).'
+        : 'Como estás fuera de Caracas (' + (s.location || 'otro estado') + '), te lo aclaro con total honestidad: la Dra. Fabiola Galviz atiende presencialmente en Caracas (en PLAFAM y en su consultorio privado). Como estos exámenes físicos son presenciales, te tocará buscar un/a ginecólogo/a de confianza en tu ciudad o estado para hacerte este chequeo anual completo y llevar los resultados a tu endocrinóloga.';
+
+      return '¡Excelente, avancemos al PASO 2 · Salud Sexual y Reproductiva (Ruta FTM · Ginecología)!\n\n' +
+        'Aunque nuestra meta sea vernos y vivir plenamente como los hombres que somos, nuestro sexo asignado al nacer requiere cuidados preventivos anuales muy importantes:\n' +
+        '• ' + dondeFtm + '\n' +
+        '• ¿Qué incluye exactamente tu chequeo ginecológico anual?\n' +
+        '  1) Consulta ginecológica (abrir historia clínica y revisar antecedentes familiares).\n' +
+        '  2) Citología (muestra del canal vaginal y cuello del útero).\n' +
+        '  3) Ecografía: eco transvaginal si ya has tenido relaciones sexuales con penetración, o eco pélvico si no has tenido penetración.\n' +
+        '  4) Eco mamario (para revisar la glándula mamaria mientras tengas tejido mamario; la mamografía aplica a partir de los 40 años).\n' +
+        '  5) Densitometría ósea (para evaluar la densidad y salud de tus huesos durante tu proceso con testosterona).\n' +
+        '• Punto vital sobre anticoncepción: ¡la testosterona NO es un método anticonceptivo! Mientras tengas útero y ovarios, tu cuerpo puede seguir ovulando. Si eres un hombre trans gay o bisexual (o te relacionas con personas con capacidad fecundante) y no deseas embarazo, conversa en ginecología sobre un método anticonceptivo SIN hormonas.\n\n' +
+        '¿Te quedó alguna duda sobre estos exámenes ginecológicos, sobre cómo prepararte o sobre dónde hacértelos? Pregúntame todo lo que necesites antes de pasar al Paso 3.';
     }
+
+    if (ruta === 'MTF') {
+      var dondeMtf = enCcs
+        ? 'Como estás en Caracas (o puedes venir a Caracas), nosotros no tenemos urólogo propio dentro de la Fundación, pero te canalizamos directamente a través de nuestro convenio con el equipo de urología de PLAFAM (sede Los Símbolos o la sede que te quede más cercana).'
+        : 'Como estás fuera de Caracas (' + (s.location || 'otro estado') + '), te aclaro que nuestro convenio urológico directo con PLAFAM funciona principalmente en sus sedes de Caracas (como Los Símbolos); si hay sede de PLAFAM en tu estado puedes consultar allí, o buscar un urólogo de confianza en tu ciudad para realizarte este mismo chequeo anual.';
+
+      return '¡Excelente, avancemos al PASO 2 · Salud Sexual y Reproductiva (Ruta MTF · Urología)!\n\n' +
+        'Cuidar nuestra salud biológica antes y durante la terapia hormonal es clave para transicionar seguras:\n' +
+        '• ' + dondeMtf + '\n' +
+        '• ¿Qué incluye tu chequeo urológico anual?\n' +
+        '  1) Consulta de urología e historia clínica.\n' +
+        '  2) Evaluaciones prostática y uretral según lo que te indique el/la especialista.\n' +
+        '  3) Eco testicular una vez al año (es el estudio más importante de este control).\n' +
+        '• Punto vital sobre anticoncepción y cuidado: la terapia hormonal feminizante tampoco es un método anticonceptivo. Si te relacionas con mujeres o personas con capacidad de gestar y no buscan embarazo, deben usar método anticonceptivo o protección; y siempre preservativo para prevención de ITS.\n\n' +
+        '¿Tienes alguna pregunta sobre este control urológico o cómo gestionarlo? Cuéntame y cuando te sientas lista pasamos al Paso 3.';
+    }
+
+    return '¡Excelente, avancemos al PASO 2 · Salud Sexual y Reproductiva!\n\n' +
+      'Como persona no binaria (o si aún estás definiendo tu enfoque), tienes exactamente las mismas condiciones que todes en la Fundación. El chequeo anual se adapta a tu anatomía biológica:\n' +
+      '• Si requieres control ginecológico: historia clínica, citología, eco transvaginal (si hubo penetración) o pélvico (si no), eco mamario y densitometría ósea. ' +
+      (enCcs ? 'En Caracas te atiende nuestra aliada Dra. Fabiola Galviz (PLAFAM los jueves o consultorio privado).' : 'Al estar fuera de Caracas, puedes hacerte estos mismos estudios con un/a ginecólogo/a de confianza en tu ciudad.') + '\n' +
+      '• Si requieres control urológico: consulta de urología, evaluación prostática/uretral según indicación y eco testicular anual (' +
+      (enCcs ? 'canalizado vía convenio con PLAFAM Los Símbolos o la sede más cercana).' : 'con un urólogo local o sede PLAFAM de tu estado).') + '\n' +
+      '• Recuerda que ninguna terapia hormonal sustituye un método anticonceptivo.\n\n' +
+      '¿Tienes alguna duda sobre este paso antes de pasar a Endocrinología y Hormonas?';
+  };
+
+  var construirPaso3 = function (s) {
+    var enCcs = esEnCaracas(s.location);
+    var ruta = s.ruta || 'General';
+
+    var introLabs = enCcs
+      ? '• Laboratorios en Caracas con convenio: puedes agendar cita gratuita en VIHvos (vihvosapp.com/ingreso) para recibir orden sellada y pagar tarifa preferencial en CEBLAB o ELVILAB (VIHvos también ofrece pruebas gratuitas de VIH/sífilis y PrEP); también tenemos Laboratorio Clínico Corona (WhatsApp 0414-7272111) y PLAFAM (20 números en la mañana). Igual, si consigues un laboratorio más económico, hazlo donde mejor ahorres.'
+      : '• Laboratorios fuera de Caracas: nuestros convenios físicos (CEBLAB, ELVILAB, Corona, PLAFAM Caracas) están en la capital, así que te recomiendo buscar el laboratorio más económico y confiable en tu ciudad para hacerte exactamente los exámenes que ordene la endocrinóloga.';
+
+    var detalleRuta = '';
+    if (ruta === 'MTF') {
+      detalleRuta = '• Especialistas autorizadas para el convenio MTF (MUY IMPORTANTE): para acceder al convenio económico de Metzi en PLAFAM debes atenderte ÚNICAMENTE con la Dra. Teresa Rossamando ($40 presencial · $30 online a tasa BCV · consulta pública lun/vie en Caracas) o con la Dra. Dora Millar ($60 presencial). El aval del Dr. Freddy Salazar NO está autorizado para el convenio de mujeres trans.\n' +
+        '• Esquemas habituales MTF (WPATH SOC-8): Valerato de Estradiol 5 mg (2 veces al mes) o Cipionato de Estradiol 5 mg + Espironolactona (25 mg–100 mg).\n' +
+        '• Compra de hormonas: ' + (enCcs
+          ? 'cuando ya tengas tus 3 documentos (aval psicológico + informe + récipe), me los envías para prepararte el récipe especial del convenio con PLAFAM (recuerda que el retiro de Metzi en PLAFAM Caracas es estrictamente personal). También puedes comparar precios BCV del día en Farmatodo, Badan y Locatel directo aquí en Unitrans App.'
+          : 'el retiro por convenio en PLAFAM Caracas es personal; si estás fuera de Caracas y no puedes viajar, con el récipe de la consulta online de la Dra. Teresa Rossamando puedes comprar Mesigyna y Espironolactona en Farmatodo, Badan o Locatel (puedes ver sus precios actualizados en tu pestaña Hormonas).');
+    } else if (ruta === 'FTM') {
+      detalleRuta = '• Especialistas para FTM: puedes atenderte con la Dra. Teresa Rossamando ($40 presencial · $30 online tasa BCV · consulta pública lun/vie), Dra. Dora Millar ($60 presencial) o Dr. Freddy Salazar ($30 presencial u online · pública viernes). Si estás fuera de Caracas, la modalidad online con Dra. Teresa o Dr. Freddy funciona perfecto.\n' +
+        '• Esquemas habituales FTM (WPATH SOC-8): Enantato de Testosterona 250 mg (Enanbolic, cada 21 días) o Undecanoato de Testosterona 1000 mg / 4 ml (Testobolic, cada 2–3 meses).\n' +
+        '• Envíos nacionales y convenio FTM (Droguería Divacún): funciona con los mismos requisitos. Cuando ya tengas tus 3 documentos (aval psicológico + informe médico + récipe), me escribes para hacerte el enlace oficial con Droguería Divacún (envíos a todo el país) o comparas precios BCV del día en Farmatodo, Badan y Suplementos Venezuela directo en tu App.';
+    } else {
+      detalleRuta = '• Especialistas: Dra. Teresa Rossamando (presencial/online/pública), Dra. Dora Millar (presencial) y Dr. Freddy Salazar (presencial/online/pública — nota: no autorizado para convenio MTF en PLAFAM).\n' +
+        '• Al tener tus 3 documentos (aval + informe + récipe), me avisas para gestionar el enlace al convenio que corresponda (PLAFAM en MTF o Droguería Divacún con envíos nacionales en FTM).';
+    }
+
+    return '¡Genial! Vamos ahora al PASO 3 · Evaluación Endocrinológica (2 consultas), Laboratorios y Convenios:\n\n' +
+      '• Cómo funcionan las 2 consultas:\n' +
+      '  1) Primera consulta: historia clínica completa, examen físico, revisión de antecedentes familiares (tiroides, hígado/problemas hepáticos, temas hormonales) y orden de exámenes de laboratorio.\n' +
+      '  2) Segunda consulta: revisan todos tus exámenes, tu aval psicológico y tu control del Paso 2. Si algún valor sale alterado, NO significa que no puedas transicionar: primero se trata médicamente lo que haga falta (puede tomar unos meses) y después inicias tu TRH con total seguridad. Si todo está en orden, recibes tu informe y récipe.\n' +
+      introLabs + '\n' +
+      detalleRuta + '\n' +
+      '• Controles posteriores (WPATH SOC-8): cada 3 meses durante el primer año y luego cada 6 a 12 meses.\n\n' +
+      '¿Qué dudas tienes sobre las consultas de endocrinología, los laboratorios o los convenios antes de pasar al último paso?';
+  };
+
+  var construirPaso4 = function (s) {
+    var ruta = s.ruta || 'General';
+    var cirugiaDetalle = ruta === 'FTM'
+      ? '• Cirugía FTM en Venezuela (opcional · Dr. Juan Carlos Blanco, cirujano plástico y maxilofacial): mastectomía bilateral (periareolar o convencional; la técnica exacta la define el cirujano en consulta según tu anatomía), masculinización torácica, lipoescultura masculina/marcación abdominal, procedimientos faciales y rinoplastia.\n' +
+        '• Tip súper importante mío para mastectomía: además de cumplir mínimo 6 meses en TRH, entrena pecho/pectorales en gimnasio al menos 6 meses antes de operarte (y síguelo haciendo después) para desarrollar el músculo pectoral y lograr un resultado mucho mejor.\n' +
+        '• Modalidades: pública en el Hospital Vargas de Caracas (cirugía gratuita colaborando con insumos/equipos, mínimo 6 meses de TRH, informe psicológico < 1 año, controles al día y cita de anestesiología en archivo del hospital) o privada directo con el Dr. Blanco (el monto lo define únicamente él según cada cuerpo; como referencia muy aproximada de experiencia previa, contempla cerca de $3.000 si buscas privada).\n' +
+        '• Faloplastia: no se realiza en Venezuela. Tenemos enlace con el Dr. Javier Belinky en Argentina (son procedimientos muy costosos de ~5 cirugías con estadía allá; es 100% personal y no todos queremos llegar a ese punto).'
+      : ruta === 'MTF'
+        ? '• Cirugía MTF en Venezuela (opcional · Dr. Juan Carlos Blanco, cirujano plástico y maxilofacial): mamoplastia de aumento, feminización y armonización facial (quirúrgica y sin cirugía) y otros procedimientos estéticos feminizantes.\n' +
+          '• Modalidades: pública en el Hospital Vargas de Caracas (operación gratuita colaborando con insumos/equipos; requisitos: mínimo 6 meses de TRH, informe psicológico < 1 año, controles al día y cita de anestesiología) o consulta privada directo con el Dr. Blanco.\n' +
+          '• Vaginoplastia / reasignación genital: no se realiza en Venezuela; te canalizamos con el Dr. Javier Belinky en Argentina (requiere preparación con tiempo, presupuesto elevado y una estadía de unos 3 meses allá).'
+        : '• Cirugía estética corporal en Venezuela (opcional · Dr. Juan Carlos Blanco, cirujano plástico y maxilofacial): mastectomía bilateral, mamoplastia de aumento, masculinización/feminización facial y armonización (pública en Hospital Vargas colaborando con insumos o privada). En personas no binarias el requisito de 6 meses de TRH puede evaluarse según cada caso. Reasignación genital: enlace con el Dr. Javier Belinky en Argentina.';
+
+    return '¡Llegamos al PASO 4 · Cirugía (opcional), Derechos SAIME y Cuidados Seguros de TRH!\n\n' +
+      cirugiaDetalle + '\n\n' +
+      '• Tus derechos legales y SAIME en Venezuela:\n' +
+      '  – Aún NO es legal cambiar el nombre en la cédula con el aval psicológico.\n' +
+      '  – Pero es COMPLETAMENTE ILEGAL que en el SAIME te exijan cambiar tu apariencia física o expresión de género para la foto de tu cédula o pasaporte. Tienes derecho a tomarte la foto con tu apariencia actual (femenina o masculina).\n' +
+      '• Cuidados clave al aplicar tus hormonas (WPATH SOC-8 / UCSF):\n' +
+      '  – Jamás te automediques ni aumentes dosis por tu cuenta (no acelera cambios y aumenta riesgos de salud).\n' +
+      '  – Inyecciones IM seguras: rota siempre los sitios (cadera lateral ventroglútea o muslo externo), lava tus manos, deja secar el alcohol, usa una aguja para cargar y otra nueva estéril para aplicar y nunca reutilices agujas.\n' +
+      '  – Si usas Undecanoato 1000 mg / 4 ml (Testobolic): NO se autoaplica en casa; debe aplicarlo personal de salud profundamente en el glúteo, muy despacio (~2 min) con 30 minutos de observación.\n' +
+      '  – En MTF (Estradiol + Espironolactona) evita fumar/nicotina y controla potasio y riñón; en FTM controla hemoglobina/hematocrito.\n' +
+      '  – Acude a urgencias si presentas tos brusca o falta de aire justo tras inyectarte, hinchazón/dolor súbito en una pierna, dolor de pecho o signos de infección.\n\n' +
+      '¿Qué dudas finales te quedaron sobre cirugía, SAIME, cuidados o cualquier parte de tu ruta? Pregúntame lo que quieras, estoy aquí para ti.';
+  };
+
+  var construirCierreMotivador = function (s) {
+    var nombre = (s && s.user_name) ? s.user_name : 'corazón';
+    return '¡Muchísimas felicidades, ' + nombre + '! Quiero tomarte un momento para aplaudirte de corazón por haber dado este paso tan valiente y hermoso por ti y por tu bienestar.\n\n' +
+      'Sé de primera mano lo que se siente empezar este camino, las dudas y la emoción que trae consigo, y quiero que te quedes con esta certeza: NO estás solx. Tienes una comunidad entera y a Fundación Unitrans acompañándote, queriéndote y apoyándote en cada etapa, a tu propio ritmo y sin presiones.\n\n' +
+      'Recuerda que todo este chat y cada audio quedan guardados aquí en tu Unitrans App para siempre, por si algún día se te olvida un paso, un examen o un consejo y quieres volver a revisarlo. También puedes llevar tus dosis, precios BCV y recordatorios médicos en las demás pestañas.\n\n' +
+      'Te deseo el mayor de los éxitos, muchísima salud, paz y felicidad en este camino hacia ser cada día más tú. ¡Un abrazo enorme y cuenta siempre conmigo! — David Pinto · Fundación Unitrans.';
   };
 
   var state = {
-    mode: 'checking', // 'api' | 'local'
+    mode: 'checking',
     uid: null,
     session: null,
     pollTimer: null,
@@ -65,6 +180,11 @@
     }
   };
 
+  var hoyIso = function () {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+
   var setStatus = function (el, msg, isError) {
     if (!el) return;
     el.className = 'form-status' + (isError ? ' is-error' : '');
@@ -78,7 +198,56 @@
     } catch (e) { return ''; }
   };
 
-  /* ---------- Almacenamiento local para pruebas sin backend (compartido con /admin.html) ---------- */
+  /* ---------- Generador .ics para recordatorio de asesoría ---------- */
+  var descargarIcsAsesoria = function (session) {
+    if (!session || !session.preferred_datetime) return;
+    var parts = String(session.preferred_datetime).split(' ');
+    var fecha = parts[0] || hoyIso();
+    var hora = parts[1] || '14:00';
+    var dClean = fecha.replace(/-/g, '');
+    var hParts = hora.split(':').map(Number);
+    var dtStart = dClean + 'T' + String(hParts[0] || 14).padStart(2, '0') + String(hParts[1] || 0).padStart(2, '0') + '00';
+    var endH = (hParts[0] || 14) + 1;
+    var dtEnd = dClean + 'T' + String(endH).padStart(2, '0') + String(hParts[1] || 0).padStart(2, '0') + '00';
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+
+    var ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Fundacion Unitrans//Unitrans App//ES',
+      'BEGIN:VEVENT',
+      'UID:asesoria-' + session.id + '@fundacionunitrans.vercel.app',
+      'DTSTAMP:' + stamp,
+      'DTSTART;TZID=America/Caracas:' + dtStart,
+      'DTEND;TZID=America/Caracas:' + dtEnd,
+      'SUMMARY:Asesoría Fundación Unitrans con David Pinto (mín. 60 min)',
+      'DESCRIPTION:Tu sesión personalizada paso a paso dentro de Unitrans App (ruta ' + (session.ruta || '') + ').',
+      'BEGIN:VALARM',
+      'TRIGGER:-P1D',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Mañana tienes tu asesoría con David Pinto en Unitrans App',
+      'END:VALARM',
+      'BEGIN:VALARM',
+      'TRIGGER:-PT1H',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:En 1 hora inicia tu asesoría con David Pinto en Unitrans App',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'asesoria-unitrans-' + fecha + '.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+  };
+
+  /* ---------- IndexedDB local compartido con /admin.html para pruebas sin backend ---------- */
   var openLocalDb = function () {
     return new Promise(function (resolve, reject) {
       var req = indexedDB.open(LOCAL_DB, 1);
@@ -151,37 +320,36 @@
     if (!note) return;
     if (esLocal) {
       note.hidden = false;
-      note.textContent = 'Modo vista previa local: puedes probar aquí el envío del comprobante, aprobarlo abriendo /admin.html en otra pestaña y probar el chat con texto y audios. Al configurar Supabase + Gemini en Vercel, funciona en tiempo real entre teléfonos distintos.';
+      note.textContent = 'Modo vista previa local: puedes probar aquí el envío del comprobante, aprobarlo en /admin.html y probar el chat con texto y audios. En producción (Vercel + Supabase + Gemini) funciona en vivo entre teléfonos distintos.';
     } else {
       note.hidden = true;
     }
   };
 
-  /* ---------- Motor paso a paso local (respaldo cuando Gemini API no está conectada aún) ---------- */
+  /* ---------- Motor paso a paso local (personalizado por ruta y ubicación) ---------- */
   var responderLocalPasoAPaso = function (session, texto, esAudio) {
     var guia = window.UNITRANS_DAVID_GUIA;
     var cfg = window.UNITRANS_ASESORIA;
     var paso = Number(session.current_step || 1);
     var norm = String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    var quiereAvanzar = /(siguiente paso|todo claro|avancemos|continuar|listo|entendido|pasemos al|paso 2|paso 3|paso 4)/.test(norm);
+    var quiereCerrar = /(cerrar sesion|no tengo mas dudas|ya terminamos|muchas gracias por todo|todo listo gracias)/.test(norm);
+    if (quiereCerrar && paso >= 4) {
+      return construirCierreMotivador(session);
+    }
 
-    if (quiereAvanzar && paso < 4) {
-      session.current_step = paso + 1;
-      var pObj = PASOS_TEXTO[session.current_step];
-      if (session.current_step === 2) {
-        if (session.ruta === 'FTM') return pObj.introFTM;
-        if (session.ruta === 'MTF') return pObj.introMTF;
-        return pObj.introGeneral;
-      }
-      return pObj.intro;
+    var quiereAvanzar = /(siguiente paso|todo claro|avancemos|avanzar|continuar|pasemos al|paso 2|paso 3|paso 4|todo super claro)/.test(norm);
+    if (quiereAvanzar) {
+      if (paso === 1) { session.current_step = 2; return construirPaso2(session); }
+      if (paso === 2) { session.current_step = 3; return construirPaso3(session); }
+      if (paso === 3) { session.current_step = 4; return construirPaso4(session); }
+      return construirCierreMotivador(session);
     }
 
     if (esAudio && !texto) {
-      return 'Recibí tu nota de voz. En producción con Gemini API escucho y analizo automáticamente cada palabra de tu audio; ahora mismo en modo vista previa local, David ya puede escuchar tu audio desde su panel de supervisión (/admin.html) y responderte aquí, o puedes escribir una frase clave si deseas avanzar al siguiente paso.';
+      return '¡Escuché tu nota de voz! Ya quedó guardada aquí en tu historial para que siempre la tengas a mano. En producción con Gemini API analizo cada detalle de tu audio al instante; aquí en vista previa local ya puedo escucharlo en mi panel (/admin.html) y responderte. ¿Quieres que te aclare alguna duda puntual de este Paso ' + paso + ' o avanzamos al siguiente paso?';
     }
 
-    // Buscar coincidencia en la base real de los 35 audios de David
     if (guia && Array.isArray(guia.faqs)) {
       var palabras = norm.replace(/[^\w\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2; });
       var mejor = null;
@@ -199,11 +367,13 @@
         var bs = cfg ? new Intl.NumberFormat('es-VE').format(cfg.montoBs) + ' Bs' : '15.000 Bs';
         var usdt = cfg ? '$' + cfg.montoUsdt + ' USDT' : '$10 USDT';
         var r = mejor.respuesta.replace(/\{\{BS\}\}/g, bs).replace(/\{\{USDT\}\}/g, usdt);
-        return r + (paso < 4 ? '\n\nCuando te quede claro este punto, dime "Todo claro, siguiente paso" para continuar al Paso ' + (paso + 1) + '.' : '');
+        return r + (paso < 4
+          ? '\n\n¿Te quedó alguna otra duda sobre esto, o te sientes listx para avanzar al Paso ' + (paso + 1) + '?'
+          : '\n\n¿Tienes alguna otra pregunta antes de cerrar nuestra sesión?');
       }
     }
 
-    return 'Gracias por compartirlo. Tomé nota de tu respuesta en el Paso ' + paso + '. David también está viendo este chat para acompañarte personalmente si hace falta. ¿Tienes alguna duda específica sobre este paso o quieres que avancemos al siguiente?';
+    return '¡Gracias por contármelo! Me encanta que lo compartas con tanta confianza. Aquí estoy contigo en el Paso ' + paso + '. ¿Hay alguna duda puntual que quieras que aclaremos ahora mismo, o prefieres que pasemos al siguiente paso?';
   };
 
   /* ---------- Renderizado de estados ---------- */
@@ -233,17 +403,21 @@
         : 'Tu pago está pendiente de aprobación por David';
       $('as-pending-desc').textContent = rejected
         ? 'Motivo indicado: ' + (s.admin_note || 'Por favor revisa los datos y envía un nuevo comprobante.')
-        : 'Recibimos tu comprobante y referencia. En cuanto David apruebe tu pago, se abrirá automáticamente tu chat privado paso a paso aquí mismo.';
+        : 'Recibimos tu comprobante y referencia. Apenas David verifique el pago, se abrirá aquí mismo tu chat paso a paso (mínimo 60 min, con texto y audios guardados para siempre).';
       $('as-btn-new-request').hidden = !rejected;
+      var btnIcsPen = $('as-btn-ics-pending');
+      if (btnIcsPen) btnIcsPen.hidden = rejected || !s.preferred_datetime;
 
       var meta = $('as-pending-meta');
       meta.textContent = '';
       [
         ['Nombre', s.user_name],
-        ['Enfoque / Tema', s.ruta + ' · ' + s.tema],
+        ['Ruta y ubicación', (s.ruta || '') + ' · ' + (s.location || 'Caracas')],
+        ['Tema principal', s.tema],
+        s.preferred_datetime ? ['Fecha/hora preferida', s.preferred_datetime] : null,
         ['Método y referencia', (s.payment_method === 'bs' ? 'Bolívares (Bancamiga)' : 'USDT (Binance Pay)') + ' · Ref: ' + s.payment_reference],
         ['Estado', rejected ? 'Requiere nuevo comprobante' : 'Pendiente de aprobación']
-      ].forEach(function (pair) {
+      ].filter(Boolean).forEach(function (pair) {
         var div = document.createElement('div');
         var dt = document.createElement('dt');
         dt.textContent = pair[0];
@@ -257,31 +431,44 @@
       return;
     }
 
-    // Estado APROBADO: Chat interactivo desbloqueado
+    // Estado APROBADO o CERRADO (el historial y audios SIEMPRE permanecen accesibles!)
+    var isClosed = s.status === 'closed';
     vReq.hidden = true;
     vPen.hidden = true;
     vChat.hidden = false;
-    $('as-chat-title').textContent = 'Asesoría de ' + (s.user_name || 'tu camino') + ' (' + (s.ruta || 'WPATH') + ')';
+    $('as-chat-title').textContent = 'Asesoría con David Pinto · ' + (s.user_name || 'Tu camino') + ' (' + (s.ruta || 'WPATH') + ')';
+    $('as-chat-eyebrow').textContent = isClosed
+      ? 'Historial guardado · Asesoría completada'
+      : 'Asesoría activa con David Pinto · Mín. 60 min';
+
+    var closedBanner = $('as-closed-banner');
+    if (closedBanner) closedBanner.hidden = !isClosed;
+
+    var btnIcsChat = $('as-btn-ics-chat');
+    if (btnIcsChat) btnIcsChat.hidden = isClosed || !s.preferred_datetime;
+
+    var quickBox = $('as-chat-quick');
+    var formBox = $('as-chat-form');
+    if (quickBox) quickBox.hidden = isClosed;
+    if (formBox) formBox.hidden = isClosed;
 
     var paso = Number(s.current_step || 1);
     root.querySelectorAll('[data-chat-step]').forEach(function (li) {
       var n = Number(li.getAttribute('data-chat-step'));
-      li.classList.toggle('is-active', n === paso);
-      li.classList.toggle('is-done', n < paso);
+      li.classList.toggle('is-active', !isClosed && n === paso);
+      li.classList.toggle('is-done', isClosed || n < paso);
     });
 
     var log = $('as-chat-log');
     log.textContent = '';
     (s.messages || []).forEach(function (msg) {
+      var isUser = msg.sender_role === 'user';
       var wrap = document.createElement('div');
-      var roleClass = msg.sender_role === 'user' ? 'user' : (msg.sender_role === 'david' ? 'david' : 'bot');
-      wrap.className = 'chat-msg chat-msg--' + roleClass;
+      wrap.className = 'chat-msg chat-msg--' + (isUser ? 'user' : 'david');
 
       var author = document.createElement('span');
       author.className = 'chat-msg__author';
-      var label = msg.sender_role === 'user'
-        ? (s.user_name || 'Tú')
-        : (msg.sender_role === 'david' ? 'David Pinto · Director Unitrans' : 'Guía IA Unitrans (supervisada por David)');
+      var label = isUser ? (s.user_name || 'Tú') : 'David Pinto · Fundación Unitrans';
       author.textContent = label + (msg.created_at ? ' · ' + formatHora(msg.created_at) : '');
       wrap.appendChild(author);
 
@@ -304,7 +491,8 @@
       log.appendChild(wrap);
     });
     log.scrollTop = log.scrollHeight;
-    iniciarPolling();
+    if (!isClosed) iniciarPolling();
+    else detenerPolling();
   };
 
   var iniciarPolling = function () {
@@ -322,6 +510,12 @@
   };
 
   /* ---------- Envío de comprobante de pago ---------- */
+  var fechaCitaEl = $('as-fecha-cita');
+  if (fechaCitaEl) {
+    fechaCitaEl.min = hoyIso();
+    fechaCitaEl.value = hoyIso();
+  }
+
   var fileInput = $('as-comprobante');
   if (fileInput) {
     fileInput.addEventListener('change', function () {
@@ -351,35 +545,48 @@
 
       var nombre = ($('as-nombre').value || '').trim();
       var ruta = $('as-ruta').value;
+      var ubicacion = ($('as-ubicacion') && $('as-ubicacion').value) || 'Caracas';
       var tema = $('as-tema').value;
+      var fechaCita = ($('as-fecha-cita') && $('as-fecha-cita').value) || '';
+      var horaCita = ($('as-hora-cita') && $('as-hora-cita').value) || '14:00';
       var metodo = $('as-metodo').value;
       var ref = ($('as-referencia').value || '').trim();
       var statusEl = $('as-request-status');
 
-      if (!nombre || !ref || !state.comprobanteDataUrl) {
-        setStatus(statusEl, 'Completa tu nombre, número de referencia y adjunta la captura del comprobante.', true);
+      if (!nombre || !ref || !state.comprobanteDataUrl || !fechaCita) {
+        setStatus(statusEl, 'Completa tu nombre, fecha preferida, número de referencia y adjunta la captura del comprobante.', true);
         return;
       }
 
       var btn = $('as-btn-submit');
       btn.disabled = true;
-      setStatus(statusEl, 'Enviando tu comprobante para validación de David…', false);
+      setStatus(statusEl, 'Enviando tu comprobante y notificando a David…', false);
 
       var cfg = window.UNITRANS_ASESORIA;
       var montoLabel = metodo === 'bs'
         ? (cfg ? new Intl.NumberFormat('es-VE').format(cfg.montoBs) + ' Bs' : '15.000 Bs')
         : (cfg ? '$' + cfg.montoUsdt + ' USDT' : '$10 USDT');
 
+      var preferredDatetime = fechaCita + ' ' + horaCita;
+
       var payload = {
         action: 'create_request',
         user_uid: state.uid,
         user_name: nombre.slice(0, 80),
         ruta: ruta,
+        location: ubicacion,
         tema: tema,
+        preferred_datetime: preferredDatetime,
         payment_method: metodo,
         payment_amount: montoLabel,
         payment_reference: ref.slice(0, 50),
         receipt_data_url: state.comprobanteDataUrl
+      };
+
+      var registrarRecordatorioLocal = function () {
+        window.dispatchEvent(new CustomEvent('unitrans:add-asesoria-reminder', {
+          detail: { fecha: fechaCita, hora: horaCita }
+        }));
       };
 
       if (state.mode === 'api') {
@@ -391,8 +598,10 @@
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
           .then(function (data) {
             state.session = data.session;
+            registrarRecordatorioLocal();
             btn.disabled = false;
             formReq.reset();
+            if (fechaCitaEl) fechaCitaEl.value = hoyIso();
             state.comprobanteDataUrl = '';
             $('as-preview-wrap').hidden = true;
             setStatus(statusEl, '', false);
@@ -408,7 +617,9 @@
           user_uid: state.uid,
           user_name: payload.user_name,
           ruta: payload.ruta,
+          location: payload.location,
           tema: payload.tema,
+          preferred_datetime: payload.preferred_datetime,
           payment_method: payload.payment_method,
           payment_amount: payload.payment_amount,
           payment_reference: payload.payment_reference,
@@ -422,8 +633,10 @@
         };
         localSaveSession(nuevaSesion).then(function (saved) {
           state.session = saved;
+          registrarRecordatorioLocal();
           btn.disabled = false;
           formReq.reset();
+          if (fechaCitaEl) fechaCitaEl.value = hoyIso();
           state.comprobanteDataUrl = '';
           $('as-preview-wrap').hidden = true;
           setStatus(statusEl, '', false);
@@ -433,7 +646,21 @@
     });
   }
 
-  /* ---------- Botones de estado pendiente ---------- */
+  /* ---------- Botones auxiliares (ICS, pantalla grande, refresh) ---------- */
+  var btnIcsPen = $('as-btn-ics-pending');
+  if (btnIcsPen) btnIcsPen.addEventListener('click', function () { descargarIcsAsesoria(state.session); });
+  var btnIcsChat = $('as-btn-ics-chat');
+  if (btnIcsChat) btnIcsChat.addEventListener('click', function () { descargarIcsAsesoria(state.session); });
+
+  var btnExpand = $('as-btn-expand');
+  var chatCard = $('as-view-chat');
+  if (btnExpand && chatCard) {
+    btnExpand.addEventListener('click', function () {
+      var expanded = chatCard.classList.toggle('is-expanded');
+      btnExpand.textContent = expanded ? 'Salir de pantalla grande' : 'Pantalla grande';
+    });
+  }
+
   var btnRefresh = $('as-btn-refresh');
   if (btnRefresh) {
     btnRefresh.addEventListener('click', function () {
@@ -457,17 +684,13 @@
   }
 
   var btnSync = $('as-btn-sync');
-  if (btnSync) {
-    btnSync.addEventListener('click', function () {
-      detectarYRecargar();
-    });
-  }
+  if (btnSync) btnSync.addEventListener('click', function () { detectarYRecargar(); });
 
-  /* ---------- Envío de mensaje (texto o nota de voz) en el chat aprobado ---------- */
+  /* ---------- Envío de mensaje (texto o nota de voz) ---------- */
   var enviarMensajeChat = function (texto, audioDataUrl, audioMime) {
     if (!state.session || state.session.status !== 'approved') return;
     var statusEl = $('as-chat-status');
-    setStatus(statusEl, audioDataUrl ? 'Enviando y analizando tu audio…' : 'Analizando tu respuesta…', false);
+    setStatus(statusEl, audioDataUrl ? 'Enviando tu audio a David…' : 'David está escribiendo…', false);
 
     if (state.mode === 'api') {
       fetch('/api/asesoria-ai', {
@@ -608,16 +831,10 @@
           }, 500);
 
           btnVoiceSend.onclick = function () {
-            if (recorder.state === 'recording') {
-              shouldSend = true;
-              recorder.stop();
-            }
+            if (recorder.state === 'recording') { shouldSend = true; recorder.stop(); }
           };
           btnVoiceCancel.onclick = function () {
-            if (recorder.state === 'recording') {
-              shouldSend = false;
-              recorder.stop();
-            }
+            if (recorder.state === 'recording') { shouldSend = false; recorder.stop(); }
           };
 
           recorder.start();
@@ -628,12 +845,14 @@
     });
   }
 
-  /* ---------- Inicialización y escucha de cambio de pestaña / login ---------- */
-  window.addEventListener('unitrans:auth-changed', function () {
-    detectarYRecargar();
-  });
+  /* ---------- Exponer generadores para uso compartido en modo local ---------- */
+  window.UNITRANS_LOCAL_TEXTS = {
+    bienvenida: construirBienvenidaPaso1,
+    cierre: construirCierreMotivador
+  };
 
-  // Si entran directamente a app.html#asesoria, activar pestaña de asesoría
+  window.addEventListener('unitrans:auth-changed', function () { detectarYRecargar(); });
+
   if (location.hash === '#asesoria') {
     var tabBtn = document.querySelector('[data-seg-tab="asesoria"]');
     if (tabBtn) tabBtn.click();
