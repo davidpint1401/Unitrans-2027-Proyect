@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'unitrans-pwa-v4';
+var CACHE_VERSION = 'unitrans-pwa-v5';
 var SHELL_CACHE = CACHE_VERSION + '-shell';
 var DATA_CACHE = CACHE_VERSION + '-data';
 
@@ -118,6 +118,9 @@ self.addEventListener('notificationclick', function (event) {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clients) {
       for (var i = 0; i < clients.length; i++) {
         if (clients[i].url.indexOf('app.html') > -1 && 'focus' in clients[i]) {
+          if ('navigate' in clients[i]) {
+            return clients[i].navigate(targetUrl).then(function (c) { return c ? c.focus() : null; });
+          }
           return clients[i].focus();
         }
       }

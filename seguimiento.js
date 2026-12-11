@@ -234,14 +234,22 @@
         frecuenciaDias: 21,
         ultimaDosis: '',
         inicioTrh: '',
-        bloqueador: ''
+        bloqueador: '',
+        diasCompraAntes: 5
       },
       dosisHistorial: [],
       citas: [],
       diario: [],
       preferencias: {
         notificacionesActivas: false,
-        ultimoAvisoIso: ''
+        notifDiario: true,
+        horaDiario: '20:00',
+        notifCompra: true,
+        notifDosis: true,
+        ultimoAvisoIso: '',
+        ultimoAvisoDiario: '',
+        ultimoAvisoCompra: '',
+        ultimoAvisoDosis: ''
       }
     };
   };
@@ -363,6 +371,9 @@
       guard++;
     }
     var diasControl = diffDays(hoy, proximoControl);
+    var diasCompraAntes = Math.max(1, Math.min(30, Number(regimen.diasCompraAntes) || 5));
+    var fechaCompra = addDaysIso(proximaDosis, -diasCompraAntes);
+    var diasParaCompra = diffDays(hoy, fechaCompra);
 
     return {
       freq: freq,
@@ -372,7 +383,103 @@
       primerAnio: primerAnio,
       intervaloControl: intervaloControl,
       proximoControl: proximoControl,
-      diasControl: diasControl
+      diasControl: diasControl,
+      diasCompraAntes: diasCompraAntes,
+      fechaCompra: fechaCompra,
+      diasParaCompra: diasParaCompra
+    };
+  };
+
+  /* ---------- Cálculos de rachas amigables (Hormonas + ¿Cómo te sientes hoy?) ---------- */
+  var calcularRachaHormonas = function (regimen, historial) {
+    var freq = Math.max(1, Math.min(365, Number(regimen && regimen.frecuenciaDias) || 21));
+    var tolerancia = 3; // ventana amigable de ±3 días sin penalizar
+    var fechasMap = {};
+    (historial || []).forEach(function (d) {
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d.fecha)) fechasMap[d.fecha] = true;
+    });
+    if (regimen && /^\d{4}-\d{2}-\d{2}$/.test(regimen.ultimaDosis || '')) {
+      fechasMap[regimen.ultimaDosis] = true;
+    }
+    var fechas = Object.keys(fechasMap).sort();
+    if (!fechas.length) {
+      return { actual: 0, mejor: 0, total: 0, alDia: false };
+    }
+
+    var mejor = 1;
+    var corrida = 1;
+    for (var i = 1; i < fechas.length; i++) {
+      var gap = diffDays(fechas[i - 1], fechas[i]);
+      if (gap !== null && gap <= freq + tolerancia) {
+        corrida += 1;
+      } else {
+        corrida = 1;
+      }
+      if (corrida > mejor) mejor = corrida;
+    }
+
+    var hoy = hoyIso();
+    var ultima = fechas[fechas.length - 1];
+    var desdeUltima = diffDays(ultima, hoy);
+    var alDia = desdeUltima !== null && desdeUltima <= freq + tolerancia;
+    var actual = alDia ? corrida : 0;
+
+    return {
+      actual: actual,
+      mejor: mejor,
+      total: fechas.length,
+      alDia: alDia
+    };
+  };
+
+  var calcularRachaDiario = function (diario) {
+    var fechasMap = {};
+    (diario || []).forEach(function (e) {
+      if (e && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) fechasMap[e.fecha] = true;
+    });
+    var fechas = Object.keys(fechasMap).sort();
+    var hoy = hoyIso();
+    var ayer = addDaysIso(hoy, -1);
+    var hoyRegistrado = !!fechasMap[hoy];
+
+    var mejor = 0;
+    var corrida = 0;
+    for (var i = 0; i < fechas.length; i++) {
+      if (i === 0) {
+        corrida = 1;
+      } else {
+        var gap = diffDays(fechas[i - 1], fechas[i]);
+        corrida = gap === 1 ? corrida + 1 : 1;
+      }
+      if (corrida > mejor) mejor = corrida;
+    }
+
+    var actual = 0;
+    var cursor = hoyRegistrado ? hoy : (fechasMap[ayer] ? ayer : '');
+    while (cursor && fechasMap[cursor]) {
+      actual += 1;
+      cursor = addDaysIso(cursor, -1);
+    }
+
+    var letrasDia = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+    var semana = [];
+    for (var offset = -6; offset <= 0; offset++) {
+      var iso = addDaysIso(hoy, offset);
+      var dt = parseIsoLocal(iso);
+      semana.push({
+        iso: iso,
+        letra: dt ? letrasDia[dt.getDay()] : '·',
+        done: !!fechasMap[iso],
+        isToday: offset === 0
+      });
+    }
+
+    return {
+      actual: actual,
+      mejor: mejor,
+      totalDias: fechas.length,
+      hoyRegistrado: hoyRegistrado,
+      semana: semana
     };
   };
 
@@ -405,13 +512,13 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
   };
 
-  var exportarEventoIcs = function (opts) {
-    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  var construirVeventIcs = function (opts, stamp) {
     var dtStart = formatIcsDate(opts.fecha, opts.hora || '09:00');
     var dEnd = parseIsoLocal(opts.fecha);
     var hParts = (opts.hora || '09:00').split(':').map(Number);
+    var durMin = Number(opts.duracionMin) || 30;
     if (dEnd) {
-      dEnd.setHours(hParts[0] || 9, (hParts[1] || 0) + 45, 0, 0);
+      dEnd.setHours(hParts[0] || 9, (hParts[1] || 0) + durMin, 0, 0);
     }
     var dtEnd = dEnd
       ? dEnd.getFullYear() +
@@ -421,12 +528,7 @@
         String(dEnd.getMinutes()).padStart(2, '0') + '00'
       : dtStart;
 
-    var lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Fundacion Unitrans//Unitrans App//ES',
-      'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
+    var ev = [
       'BEGIN:VEVENT',
       'UID:' + uidAleatorio() + '@fundacionunitrans.vercel.app',
       'DTSTAMP:' + stamp,
@@ -436,29 +538,69 @@
       'DESCRIPTION:' + escaparIcs(opts.descripcion || 'Recordatorio personal creado en Unitrans App.')
     ];
 
-    if (opts.rrule) lines.push('RRULE:' + opts.rrule);
+    if (opts.rrule) ev.push('RRULE:' + opts.rrule);
 
-    lines.push(
-      'BEGIN:VALARM',
-      'TRIGGER:-P1D',
-      'ACTION:DISPLAY',
-      'DESCRIPTION:' + escaparIcs('Mañana: ' + opts.titulo),
-      'END:VALARM',
-      'BEGIN:VALARM',
-      'TRIGGER:-PT2H',
-      'ACTION:DISPLAY',
-      'DESCRIPTION:' + escaparIcs(opts.titulo),
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    );
+    var alarmas = Array.isArray(opts.alarmas) && opts.alarmas.length
+      ? opts.alarmas
+      : [
+          { trigger: '-P1D', desc: 'Mañana: ' + opts.titulo },
+          { trigger: '-PT2H', desc: opts.titulo }
+        ];
 
-    descargarArchivo(opts.archivo || 'recordatorio-unitrans.ics', lines.join('\r\n'), 'text/calendar;charset=utf-8');
+    alarmas.forEach(function (al) {
+      ev.push(
+        'BEGIN:VALARM',
+        'TRIGGER:' + al.trigger,
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + escaparIcs(al.desc || opts.titulo),
+        'END:VALARM'
+      );
+    });
+    ev.push('END:VEVENT');
+    return ev;
   };
 
-  /* ---------- Notificaciones locales del navegador ---------- */
-  var lanzarNotificacion = function (titulo, cuerpo) {
+  var exportarCalendarioIcs = function (eventos, archivo) {
+    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Fundacion Unitrans//Unitrans App//ES',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+    (eventos || []).forEach(function (ev) {
+      lines = lines.concat(construirVeventIcs(ev, stamp));
+    });
+    lines.push('END:VCALENDAR');
+    descargarArchivo(archivo || 'recordatorio-unitrans.ics', lines.join('\r\n'), 'text/calendar;charset=utf-8');
+  };
+
+  var exportarEventoIcs = function (opts) {
+    exportarCalendarioIcs([opts], opts.archivo || 'recordatorio-unitrans.ics');
+  };
+
+  var exportarAlarmaDiarioIcs = function () {
+    var hora = (state.profile && state.profile.preferencias && state.profile.preferencias.horaDiario) || '20:00';
+    exportarCalendarioIcs([
+      {
+        fecha: hoyIso(),
+        hora: hora,
+        duracionMin: 10,
+        titulo: '¿Cómo te sientes hoy? · Unitrans App',
+        descripcion: 'Tómate 30 segundos para registrar tu ánimo, energía y mantener tu racha diaria en https://fundacionunitrans.vercel.app/app.html#diario',
+        rrule: 'FREQ=DAILY',
+        alarmas: [{ trigger: 'PT0M', desc: '¿Cómo te sientes hoy? Abre Unitrans App para tu registro diario.' }]
+      }
+    ], 'recordatorio-diario-unitrans.ics');
+  };
+
+  /* ---------- Notificaciones locales del navegador / PWA ---------- */
+  var lanzarNotificacion = function (titulo, cuerpo, opts) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var o = opts || {};
+    var targetUrl = o.url || '/app.html';
+    var tag = o.tag || 'unitrans-recordatorio';
     if (navigator.serviceWorker && navigator.serviceWorker.ready) {
       navigator.serviceWorker.ready.then(function (reg) {
         if (reg && reg.showNotification) {
@@ -466,11 +608,11 @@
             body: cuerpo,
             icon: '/assets/icons/icon-192.png',
             badge: '/assets/icons/icon-192.png',
-            tag: 'unitrans-recordatorio',
-            data: { url: '/acompanamiento.html#seguimiento' }
+            tag: tag,
+            data: { url: targetUrl }
           });
         } else {
-          new Notification(titulo, { body: cuerpo, icon: '/assets/icons/icon-192.png' });
+          new Notification(titulo, { body: cuerpo, icon: '/assets/icons/icon-192.png', tag: tag });
         }
       }).catch(function () {
         try { new Notification(titulo, { body: cuerpo }); } catch (e) { /* ok */ }
@@ -480,6 +622,14 @@
     }
   };
 
+  var yaPasoHora = function (horaStr) {
+    var parts = String(horaStr || '20:00').split(':').map(Number);
+    var now = new Date();
+    var ahoraMin = now.getHours() * 60 + now.getMinutes();
+    var objetivoMin = (parts[0] || 20) * 60 + (parts[1] || 0);
+    return ahoraMin >= objetivoMin;
+  };
+
   var verificarAlertasYNotificaciones = function () {
     var box = $('seg-alertas');
     if (!box || !state.profile) return;
@@ -487,15 +637,28 @@
 
     var alertas = [];
     var hoy = hoyIso();
+    var prefs = state.profile.preferencias || {};
     var est = calcularEstadoHormonal(state.profile.regimen, state.profile.citas);
+    var rachaDiario = calcularRachaDiario(state.profile.diario);
+    var medNombre = state.profile.regimen.nombre || 'tu hormona';
+
+    var avisoDosis = null;
+    var avisoCompra = null;
+    var avisoDiario = null;
 
     if (est) {
       if (est.diasRestantes === 0) {
-        alertas.push({ tipo: 'hoy', texto: 'Hoy toca tu dosis de ' + (state.profile.regimen.nombre || 'tu tratamiento') + '.' });
+        avisoDosis = '¡Hoy toca tu dosis de ' + medNombre + '! Tómate tu tiempo con calma y regístrala para sumar a tu racha.';
+        alertas.push({ tipo: 'hoy', texto: avisoDosis });
       } else if (est.diasRestantes === 1) {
-        alertas.push({ tipo: 'pronto', texto: 'Mañana toca tu próxima dosis (' + formatFecha(est.proximaDosis) + ').' });
+        avisoDosis = 'Mañana toca tu próxima aplicación de ' + medNombre + ' (' + formatFecha(est.proximaDosis) + '). Ten todo listo con tranquilidad.';
+        alertas.push({ tipo: 'pronto', texto: avisoDosis });
       } else if (est.diasRestantes < 0) {
-        alertas.push({ tipo: 'pendiente', texto: 'Tu dosis prevista fue el ' + formatFecha(est.proximaDosis) + ' (hace ' + Math.abs(est.diasRestantes) + ' días). Si ya te la aplicaste, regístrala.' });
+        avisoDosis = 'Tu dosis prevista fue el ' + formatFecha(est.proximaDosis) + ' (hace ' + Math.abs(est.diasRestantes) + ' días). Si ya te la aplicaste, regístrala hoy.';
+        alertas.push({ tipo: 'pendiente', texto: avisoDosis });
+      } else if (est.diasRestantes <= est.diasCompraAntes) {
+        avisoCompra = 'Recuerda comprar tu hormona: en ' + est.diasRestantes + ' días (' + formatFecha(est.proximaDosis) + ') toca tu próxima aplicación de ' + medNombre + '.';
+        alertas.push({ tipo: 'pronto', texto: avisoCompra });
       }
 
       if (est.diasControl !== null && est.diasControl <= 14 && est.diasControl >= -30) {
@@ -503,6 +666,15 @@
           tipo: 'control',
           texto: 'Tu próximo control médico WPATH está cerca (' + formatFecha(est.proximoControl) + '). Recuerda coordinar tus laboratorios.'
         });
+      }
+    }
+
+    if (!rachaDiario.hoyRegistrado && prefs.notifDiario !== false) {
+      avisoDiario = rachaDiario.actual > 0
+        ? '¿Cómo te sientes hoy? Registra tu día en 30 segundos y sigue sumando tu racha de ' + rachaDiario.actual + ' días.'
+        : '¿Cómo te sientes hoy? Dedícate 30 segundos en "Mi diario" para empezar tu racha de autocuidado.';
+      if (yaPasoHora(prefs.horaDiario || '20:00')) {
+        alertas.push({ tipo: 'pronto', texto: avisoDiario });
       }
     }
 
@@ -518,28 +690,51 @@
 
     if (!alertas.length) {
       box.hidden = true;
-      return;
+    } else {
+      box.hidden = false;
+      alertas.forEach(function (a) {
+        var p = document.createElement('p');
+        p.className = 'seg-alerta seg-alerta--' + a.tipo;
+        p.textContent = a.texto;
+        box.appendChild(p);
+      });
     }
 
-    box.hidden = false;
-    alertas.forEach(function (a) {
-      var p = document.createElement('p');
-      p.className = 'seg-alerta seg-alerta--' + a.tipo;
-      p.textContent = a.texto;
-      box.appendChild(p);
-    });
-
-    // Disparar una notificación local al abrir si está activada y no se envió hoy
+    // Disparar notificaciones locales en el teléfono (máx. 1 vez al día por tipo)
     if (
-      state.profile.preferencias &&
-      state.profile.preferencias.notificacionesActivas &&
-      state.profile.preferencias.ultimoAvisoIso !== hoy &&
+      prefs.notificacionesActivas &&
       'Notification' in window &&
       Notification.permission === 'granted'
     ) {
-      lanzarNotificacion('Unitrans App · Recordatorio', alertas[0].texto);
-      state.profile.preferencias.ultimoAvisoIso = hoy;
-      guardarPerfil(state.profile);
+      var cambioPrefs = false;
+      if (avisoDosis && prefs.notifDosis !== false && prefs.ultimoAvisoDosis !== hoy) {
+        lanzarNotificacion('Unitrans App · Tu hormona', avisoDosis, {
+          tag: 'unitrans-dosis',
+          url: '/app.html#hormonas'
+        });
+        prefs.ultimoAvisoDosis = hoy;
+        cambioPrefs = true;
+      }
+      if (avisoCompra && prefs.notifCompra !== false && prefs.ultimoAvisoCompra !== hoy) {
+        lanzarNotificacion('Unitrans App · Comprar hormona', avisoCompra, {
+          tag: 'unitrans-compra',
+          url: '/app.html#hormonas'
+        });
+        prefs.ultimoAvisoCompra = hoy;
+        cambioPrefs = true;
+      }
+      if (avisoDiario && prefs.notifDiario !== false && yaPasoHora(prefs.horaDiario || '20:00') && prefs.ultimoAvisoDiario !== hoy) {
+        lanzarNotificacion('Unitrans App · ¿Cómo te sientes hoy?', avisoDiario, {
+          tag: 'unitrans-diario',
+          url: '/app.html#diario'
+        });
+        prefs.ultimoAvisoDiario = hoy;
+        cambioPrefs = true;
+      }
+      if (cambioPrefs) {
+        state.profile.preferencias = prefs;
+        guardarPerfil(state.profile);
+      }
     }
   };
 
@@ -578,10 +773,12 @@
     var salt = crypto.getRandomValues(new Uint8Array(16));
     var iv = crypto.getRandomValues(new Uint8Array(12));
     var payload = new TextEncoder().encode(JSON.stringify({
+      identidadRuta: perfil.identidadRuta || '',
       regimen: perfil.regimen,
       dosisHistorial: perfil.dosisHistorial,
       citas: perfil.citas,
-      diario: perfil.diario
+      diario: perfil.diario,
+      preferencias: perfil.preferencias
     }));
     return derivarClave(claveTexto, salt).then(function (key) {
       return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, payload);
@@ -821,6 +1018,114 @@
     });
   };
 
+  var renderRachas = function () {
+    var p = state.profile;
+    if (!p) return;
+
+    var est = calcularEstadoHormonal(p.regimen, p.citas);
+    var rh = calcularRachaHormonas(p.regimen, p.dosisHistorial);
+    var rd = calcularRachaDiario(p.diario);
+
+    // 1. Tarjeta Racha de hormonas
+    var cardH = document.querySelector('.streak-card--hormona');
+    if (cardH) cardH.classList.toggle('is-active', rh.actual > 0);
+    if ($('seg-streak-hormona-num')) $('seg-streak-hormona-num').textContent = String(rh.actual);
+    if ($('seg-streak-hormona-mejor')) $('seg-streak-hormona-mejor').textContent = 'Mejor: ' + rh.mejor;
+    if ($('seg-streak-hormona-unit')) {
+      $('seg-streak-hormona-unit').textContent = rh.actual === 1
+        ? 'aplicación al día'
+        : 'aplicaciones seguidas al día';
+    }
+    if ($('seg-streak-hormona-msg')) {
+      if (rh.actual >= 3) {
+        $('seg-streak-hormona-msg').textContent = '¡Qué constancia tan hermosa! Llevas ' + rh.actual + ' dosis seguidas cuidándote al día.';
+      } else if (rh.actual > 0) {
+        $('seg-streak-hormona-msg').textContent = '¡Vas súper bien! Cada aplicación registrada cuida tu salud y suma a tu racha.';
+      } else if (rh.total > 0) {
+        $('seg-streak-hormona-msg').textContent = 'Sin culpas: cuando registres tu próxima dosis retomamos tu racha juntos.';
+      } else {
+        $('seg-streak-hormona-msg').textContent = 'Configura tu esquema y registra tus dosis para ir celebrando tu constancia.';
+      }
+    }
+
+    var compraBadge = $('seg-compra-fecha-badge');
+    if (compraBadge) {
+      if (est && est.fechaCompra) {
+        compraBadge.hidden = false;
+        if (est.diasRestantes <= 0) {
+          compraBadge.textContent = 'Próxima aplicación: ' + formatFecha(est.proximaDosis) + ' · Recuerda tener tu dosis lista.';
+        } else if (est.diasParaCompra <= 0) {
+          compraBadge.textContent = 'Momento de comprar tu hormona: tu próxima dosis es el ' + formatFecha(est.proximaDosis) + '.';
+        } else {
+          compraBadge.textContent = 'Comprar próxima hormona: ' + formatFecha(est.fechaCompra) + ' (' + est.diasCompraAntes + ' días antes de tu dosis).';
+        }
+      } else {
+        compraBadge.hidden = true;
+      }
+    }
+
+    // 2. Tarjeta Racha "¿Cómo te sientes hoy?"
+    if ($('seg-streak-diario-num')) $('seg-streak-diario-num').textContent = String(rd.actual);
+    if ($('seg-streak-diario-mejor')) {
+      $('seg-streak-diario-mejor').textContent = 'Mejor: ' + rd.mejor + (rd.mejor === 1 ? ' día' : ' días');
+    }
+    if ($('seg-streak-diario-unit')) {
+      $('seg-streak-diario-unit').textContent = rd.actual === 1
+        ? 'día seguido escuchándote'
+        : 'días seguidos escuchándote';
+    }
+    if ($('seg-streak-diario-msg')) {
+      if (rd.hoyRegistrado) {
+        $('seg-streak-diario-msg').textContent = rd.actual >= 3
+          ? '¡Ya registraste hoy! Qué bonito hábito de acompañarte ' + rd.actual + ' días seguidos.'
+          : '¡Ya registraste cómo te sientes hoy! Gracias por regalarte este momentico.';
+      } else if (rd.actual > 0) {
+        $('seg-streak-diario-msg').textContent = 'Llevas ' + rd.actual + (rd.actual === 1 ? ' día' : ' días') + '. ¡Cuéntanos cómo te sientes hoy para mantener viva tu racha!';
+      } else {
+        $('seg-streak-diario-msg').textContent = 'Dedícate 30 segundos hoy para anotar cómo te sientes y comenzar tu racha.';
+      }
+    }
+
+    var weekEl = $('seg-streak-week');
+    if (weekEl) {
+      weekEl.textContent = '';
+      rd.semana.forEach(function (dia) {
+        var box = document.createElement('div');
+        box.className = 'streak-day' + (dia.done ? ' is-done' : '') + (dia.isToday ? ' is-today' : '');
+        box.title = formatFecha(dia.iso) + (dia.done ? ' · Registrado' : ' · Sin registro');
+        var dot = document.createElement('span');
+        dot.className = 'streak-day__dot';
+        dot.setAttribute('aria-hidden', 'true');
+        var lbl = document.createElement('span');
+        lbl.textContent = dia.letra;
+        box.appendChild(dot);
+        box.appendChild(lbl);
+        weekEl.appendChild(box);
+      });
+    }
+
+    var ctaWrap = $('seg-diario-cta-wrap');
+    if (ctaWrap) {
+      ctaWrap.hidden = rd.hoyRegistrado;
+    }
+
+    // Banner interno dentro de la pestaña Mi diario
+    var bTitle = $('seg-diario-banner-title');
+    var bSub = $('seg-diario-banner-sub');
+    if (bTitle && bSub) {
+      if (rd.hoyRegistrado) {
+        bTitle.textContent = '¡Check-in de hoy listo! Racha actual: ' + rd.actual + (rd.actual === 1 ? ' día' : ' días');
+        bSub.textContent = 'Si quieres añadir otra nota durante el día, puedes hacerlo cuando gustes.';
+      } else if (rd.actual > 0) {
+        bTitle.textContent = 'Llevas ' + rd.actual + (rd.actual === 1 ? ' día seguido' : ' días seguidos') + ' · ¡Suma el día de hoy!';
+        bSub.textContent = 'Te tomará menos de 30 segundos cuidar tu racha diaria.';
+      } else {
+        bTitle.textContent = 'Empieza hoy tu racha de "¿Cómo te sientes hoy?"';
+        bSub.textContent = 'Activa tu alarma diaria para que tu teléfono te recuerde con cariño cada día.';
+      }
+    }
+  };
+
   var renderHormonas = function () {
     var p = state.profile;
     if (!p) return;
@@ -832,6 +1137,7 @@
     var ultimaEl = $('seg-ultima-dosis');
     var inicioEl = $('seg-inicio-trh');
     var bloqEl = $('seg-bloqueador');
+    var compraEl = $('seg-dias-compra');
 
     if (presetEl && r.preset) presetEl.value = r.preset;
     if (nombreEl) nombreEl.value = r.nombre || '';
@@ -839,6 +1145,7 @@
     if (ultimaEl) ultimaEl.value = r.ultimaDosis || '';
     if (inicioEl) inicioEl.value = r.inicioTrh || '';
     if (bloqEl) bloqEl.value = r.bloqueador || '';
+    if (compraEl) compraEl.value = String(r.diasCompraAntes || 5);
 
     var est = calcularEstadoHormonal(r, p.citas);
     var resumenVacio = $('seg-resumen-vacio');
@@ -881,6 +1188,18 @@
       if (prog) prog.value = est.progreso;
       $('seg-ciclo-etiqueta').textContent = 'Ciclo de ' + est.freq + ' días · última aplicación: ' + formatFecha(r.ultimaDosis);
 
+      var statCompra = $('seg-stat-compra');
+      if (statCompra) {
+        if (est.fechaCompra) {
+          statCompra.hidden = false;
+          statCompra.textContent = est.diasParaCompra <= 0
+            ? 'Recordatorio de compra: ya es buen momento de adquirir tu próxima dosis (aplicación el ' + formatFecha(est.proximaDosis) + ').'
+            : 'Recordatorio para comprar hormona: ' + formatFecha(est.fechaCompra) + ' (' + est.diasCompraAntes + ' días antes de tu dosis).';
+        } else {
+          statCompra.hidden = true;
+        }
+      }
+
       $('seg-stat-control').textContent = formatFecha(est.proximoControl);
       $('seg-stat-control-nota').textContent = est.primerAnio
         ? 'Protocolo WPATH Año 1: controles cada 3 meses (trimestral).'
@@ -921,6 +1240,7 @@
             state.profile.dosisHistorial = state.profile.dosisHistorial.filter(function (x) { return x.id !== item.id; });
             guardarPerfil(state.profile);
             renderHormonas();
+            renderRachas();
           });
 
           li.appendChild(info);
@@ -1116,6 +1436,7 @@
         state.profile.diario = state.profile.diario.filter(function (x) { return x.id !== entry.id; });
         guardarPerfil(state.profile);
         renderDiario();
+        renderRachas();
       });
       actions.appendChild(btnDel);
       li.appendChild(actions);
@@ -1125,24 +1446,37 @@
 
   var renderNotifEstado = function () {
     var btn = $('seg-notif-btn');
+    var btnTest = $('seg-notif-test');
     var txt = $('seg-notif-estado');
-    if (!btn || !txt || !state.profile) return;
+    if (!state.profile) return;
+
+    var prefs = state.profile.preferencias || {};
+    if ($('seg-pref-diario')) $('seg-pref-diario').checked = prefs.notifDiario !== false;
+    if ($('seg-pref-hora-diario')) $('seg-pref-hora-diario').value = prefs.horaDiario || '20:00';
+    if ($('seg-pref-compra')) $('seg-pref-compra').checked = prefs.notifCompra !== false;
+    if ($('seg-pref-dosis')) $('seg-pref-dosis').checked = prefs.notifDosis !== false;
+
+    if (!btn || !txt) return;
     if (!('Notification' in window)) {
       btn.disabled = true;
-      txt.textContent = 'Este navegador no admite notificaciones locales. Usa el botón de calendario (.ics) para recibir alertas en tu teléfono.';
+      if (btnTest) btnTest.hidden = true;
+      txt.textContent = 'Este navegador no admite notificaciones locales. Usa los botones de calendario (.ics) para recibir alarmas automáticas en tu teléfono.';
       return;
     }
     if (Notification.permission === 'denied') {
       btn.disabled = true;
-      txt.textContent = 'Las notificaciones están bloqueadas en el navegador. Puedes usar el botón de calendario (.ics) o habilitarlas en la configuración del sitio.';
+      if (btnTest) btnTest.hidden = true;
+      txt.textContent = 'Las notificaciones están bloqueadas en el navegador. Habilítalas en los ajustes del sitio o usa los botones de calendario (.ics).';
       return;
     }
-    if (Notification.permission === 'granted' && state.profile.preferencias.notificacionesActivas) {
+    if (Notification.permission === 'granted' && prefs.notificacionesActivas) {
       btn.textContent = 'Notificaciones activas';
-      txt.textContent = 'Al abrir Unitrans App te avisaremos si tu dosis o una cita médica es hoy o mañana.';
+      if (btnTest) btnTest.hidden = false;
+      txt.textContent = 'Avisos activos para tu check-in diario (' + (prefs.horaDiario || '20:00') + '), compra de hormonas y día de aplicación. Para que suenen incluso con la app cerrada, añade también las alarmas al calendario (.ics).';
     } else {
-      btn.textContent = 'Activar avisos del navegador';
-      txt.textContent = 'Avisos 100% locales sin servidores externos. Para alertas en segundo plano te recomendamos añadir también el evento a tu calendario (.ics).';
+      btn.textContent = 'Activar notificaciones en mi teléfono';
+      if (btnTest) btnTest.hidden = true;
+      txt.textContent = 'Activa las notificaciones para recibir avisos cariñosos en tu teléfono (100% privados, sin servidores externos). También puedes guardar alarmas fijas en tu calendario (.ics).';
     }
   };
 
@@ -1175,6 +1509,7 @@
     if (logged) {
       renderTabs();
       renderIdentidadUI();
+      renderRachas();
       renderHormonas();
       renderPreciosHormonas();
       renderCitas();
@@ -1418,6 +1753,7 @@
       }
 
       var presetVal = $('seg-preset').value || 'custom';
+      var diasCompra = Math.max(1, Math.min(30, Number($('seg-dias-compra') && $('seg-dias-compra').value) || 5));
       if (!state.profile.identidadRuta) {
         if (presetVal === 'mtf-valerato' || presetVal === 'mtf-cipionato') state.profile.identidadRuta = 'mtf';
         else if (presetVal === 'ftm-enantato' || presetVal === 'ftm-undecanoato') state.profile.identidadRuta = 'ftm';
@@ -1428,14 +1764,16 @@
         frecuenciaDias: Math.round(freq),
         ultimaDosis: ultima,
         inicioTrh: inicio || ultima,
-        bloqueador: bloq
+        bloqueador: bloq,
+        diasCompraAntes: diasCompra
       };
       guardarPerfil(state.profile);
       renderIdentidadUI();
+      renderRachas();
       renderHormonas();
       renderPreciosHormonas();
       verificarAlertasYNotificaciones();
-      setStatus(statusReg, 'Esquema guardado de forma privada en tu dispositivo.', false);
+      setStatus(statusReg, 'Esquema y recordatorio de compra guardados en tu dispositivo.', false);
     });
   }
 
@@ -1452,9 +1790,15 @@
         nota: state.profile.regimen.bloqueador ? 'Complemento: ' + state.profile.regimen.bloqueador : ''
       });
       guardarPerfil(state.profile);
+      renderRachas();
       renderHormonas();
       verificarAlertasYNotificaciones();
-      setStatus($('seg-regimen-status'), '¡Dosis registrada hoy! Recalculamos tu próxima fecha.', false);
+      var rachaH = calcularRachaHormonas(state.profile.regimen, state.profile.dosisHistorial);
+      setStatus(
+        $('seg-regimen-status'),
+        '¡Dosis registrada hoy! Llevas ' + rachaH.actual + (rachaH.actual === 1 ? ' aplicación al día' : ' aplicaciones seguidas al día') + ' y recalculamos tu próxima fecha.',
+        false
+      );
     });
   }
 
@@ -1464,15 +1808,36 @@
       if (!state.profile) return;
       var est = calcularEstadoHormonal(state.profile.regimen, state.profile.citas);
       if (!est) return;
-      exportarEventoIcs({
-        fecha: est.proximaDosis,
-        hora: '09:00',
-        titulo: 'Dosis TRH · ' + (state.profile.regimen.nombre || 'Terapia hormonal'),
-        descripcion: 'Recordatorio privado de Unitrans App. Frecuencia: cada ' + est.freq + ' días.' +
-          (state.profile.regimen.bloqueador ? ' Complemento: ' + state.profile.regimen.bloqueador : ''),
-        rrule: 'FREQ=DAILY;INTERVAL=' + est.freq + ';COUNT=6',
-        archivo: 'dosis-unitrans-' + est.proximaDosis + '.ics'
-      });
+      var med = state.profile.regimen.nombre || 'Terapia hormonal';
+      var eventos = [
+        {
+          fecha: est.proximaDosis,
+          hora: '09:00',
+          duracionMin: 30,
+          titulo: 'Colocarse hormona · ' + med,
+          descripcion: '¡Hoy toca tu dosis! Tómate tu tiempo con calma y regístrala en Unitrans App para sumar a tu racha. Frecuencia: cada ' + est.freq + ' días.' +
+            (state.profile.regimen.bloqueador ? ' Complemento: ' + state.profile.regimen.bloqueador : ''),
+          rrule: 'FREQ=DAILY;INTERVAL=' + est.freq + ';COUNT=6',
+          alarmas: [
+            { trigger: '-P1D', desc: 'Mañana toca tu dosis de ' + med + '. Ten todo listo con calma.' },
+            { trigger: 'PT0M', desc: '¡Hoy toca tu dosis de ' + med + '! Regístrala en Unitrans App.' }
+          ]
+        }
+      ];
+      if (est.fechaCompra) {
+        eventos.unshift({
+          fecha: est.fechaCompra,
+          hora: '10:00',
+          duracionMin: 30,
+          titulo: 'Comprar hormona · ' + med,
+          descripcion: 'En ' + est.diasCompraAntes + ' días toca tu próxima aplicación (' + formatFecha(est.proximaDosis) + '). Revisa si ya tienes tu medicamento o coordina tu compra / convenio (PLAFAM / Divacún).',
+          rrule: 'FREQ=DAILY;INTERVAL=' + est.freq + ';COUNT=6',
+          alarmas: [
+            { trigger: 'PT0M', desc: 'Recuerda comprar tu hormona (' + med + ') antes de tu próxima dosis.' }
+          ]
+        });
+      }
+      exportarCalendarioIcs(eventos, 'hormonas-compra-y-dosis-' + est.proximaDosis + '.ics');
     });
   }
 
@@ -1501,9 +1866,59 @@
         guardarPerfil(state.profile);
         renderNotifEstado();
         if (perm === 'granted') {
-          lanzarNotificacion('Unitrans App', 'Tus recordatorios locales están activos en este dispositivo.');
+          lanzarNotificacion(
+            'Unitrans App · ¡Recordatorios activos!',
+            'Te avisaremos con cariño para registrar cómo te sientes, comprar tus hormonas a tiempo y colocarte tu dosis.',
+            { tag: 'unitrans-bienvenida', url: '/app.html#hormonas' }
+          );
+          verificarAlertasYNotificaciones();
         }
       });
+    });
+  }
+
+  var btnNotifTest = $('seg-notif-test');
+  if (btnNotifTest) {
+    btnNotifTest.addEventListener('click', function () {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      lanzarNotificacion(
+        'Unitrans App · ¿Cómo te sientes hoy?',
+        '¡Así se verán tus recordatorios diarios, de compra y de aplicación en tu teléfono! Gracias por cuidarte.',
+        { tag: 'unitrans-prueba-' + Date.now(), url: '/app.html#diario' }
+      );
+    });
+  }
+
+  var guardarPrefsNotif = function () {
+    if (!state.profile) return;
+    state.profile.preferencias.notifDiario = $('seg-pref-diario') ? $('seg-pref-diario').checked : true;
+    state.profile.preferencias.horaDiario = ($('seg-pref-hora-diario') && $('seg-pref-hora-diario').value) || '20:00';
+    state.profile.preferencias.notifCompra = $('seg-pref-compra') ? $('seg-pref-compra').checked : true;
+    state.profile.preferencias.notifDosis = $('seg-pref-dosis') ? $('seg-pref-dosis').checked : true;
+    guardarPerfil(state.profile);
+    renderNotifEstado();
+    verificarAlertasYNotificaciones();
+  };
+
+  ['seg-pref-diario', 'seg-pref-hora-diario', 'seg-pref-compra', 'seg-pref-dosis'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('change', guardarPrefsNotif);
+  });
+
+  ['seg-btn-ics-diario', 'seg-btn-ics-diario-2'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('click', exportarAlarmaDiarioIcs);
+  });
+
+  var btnIrDiario = $('seg-btn-ir-diario');
+  if (btnIrDiario) {
+    btnIrDiario.addEventListener('click', function () {
+      state.activeTab = 'diario';
+      renderTabs();
+      var diarioPanel = root.querySelector('[data-seg-panel="diario"]');
+      if (diarioPanel && diarioPanel.scrollIntoView) {
+        diarioPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   }
 
@@ -1583,7 +1998,14 @@
       guardarPerfil(state.profile);
       formDiario.reset();
       renderDiario();
-      setStatus(statusDiario, 'Check-in guardado en tu diario privado.', false);
+      renderRachas();
+      verificarAlertasYNotificaciones();
+      var rdHoy = calcularRachaDiario(state.profile.diario);
+      setStatus(
+        statusDiario,
+        '¡Gracias por cuidarte hoy! Llevas ' + rdHoy.actual + (rdHoy.actual === 1 ? ' día' : ' días seguidos') + ' en tu racha de "¿Cómo te sientes hoy?".',
+        false
+      );
     });
   }
 
@@ -1631,10 +2053,14 @@
       reader.onload = function () {
         descifrarPerfil(String(reader.result || ''), pass)
           .then(function (restaurado) {
+            state.profile.identidadRuta = restaurado.identidadRuta || state.profile.identidadRuta || '';
             state.profile.regimen = Object.assign(crearPerfilVacio(state.uid).regimen, restaurado.regimen || {});
             state.profile.dosisHistorial = Array.isArray(restaurado.dosisHistorial) ? restaurado.dosisHistorial : [];
             state.profile.citas = Array.isArray(restaurado.citas) ? restaurado.citas : [];
             state.profile.diario = Array.isArray(restaurado.diario) ? restaurado.diario : [];
+            if (restaurado.preferencias && typeof restaurado.preferencias === 'object') {
+              state.profile.preferencias = Object.assign(crearPerfilVacio(state.uid).preferencias, restaurado.preferencias);
+            }
             guardarPerfil(state.profile);
             formImport.reset();
             renderAppState();
@@ -1721,6 +2147,30 @@
     renderCitas();
     verificarAlertasYNotificaciones();
   });
+
+  /* ---------- Navegación por hash (desde notificaciones: #diario, #hormonas, #citas, #asesoria) ---------- */
+  var aplicarHashPestana = function () {
+    var h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    if (['hormonas', 'citas', 'diario', 'asesoria', 'privacidad'].indexOf(h) > -1) {
+      state.activeTab = h;
+      if (state.uid && state.profile) renderTabs();
+    }
+  };
+  aplicarHashPestana();
+  window.addEventListener('hashchange', aplicarHashPestana);
+
+  // Comprobar recordatorios al volver a la app o mientras permanece abierta
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && state.profile) {
+      renderRachas();
+      verificarAlertasYNotificaciones();
+    }
+  });
+  setInterval(function () {
+    if (!document.hidden && state.profile) {
+      verificarAlertasYNotificaciones();
+    }
+  }, 5 * 60 * 1000);
 
   /* ---------- Inicialización automática si ya inició sesión ---------- */
   cargarPreciosHormonas();

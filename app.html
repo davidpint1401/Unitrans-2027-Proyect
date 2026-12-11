@@ -91,6 +91,42 @@
         <div id="seg-workspace" hidden>
           <div class="seg-alertas" id="seg-alertas" aria-live="polite" hidden></div>
 
+          <!-- Panel motivador de rachas (Hormonas + ¿Cómo te sientes hoy?) -->
+          <section class="streak-board" id="seg-streaks-board" aria-label="Tus rachas de autocuidado">
+            <article class="streak-card streak-card--hormona">
+              <div class="streak-card__top">
+                <span class="streak-kicker">Racha de tus hormonas</span>
+                <span class="streak-best" id="seg-streak-hormona-mejor">Mejor: 0</span>
+              </div>
+              <div class="streak-card__main">
+                <strong class="streak-num" id="seg-streak-hormona-num">0</strong>
+                <div>
+                  <p class="streak-unit" id="seg-streak-hormona-unit">aplicaciones seguidas al día</p>
+                  <p class="small muted" id="seg-streak-hormona-msg">Configura tu esquema y registra tus dosis para ir sumando tu racha.</p>
+                </div>
+              </div>
+              <p class="streak-foot small" id="seg-compra-fecha-badge" hidden></p>
+            </article>
+
+            <article class="streak-card streak-card--diario">
+              <div class="streak-card__top">
+                <span class="streak-kicker">Racha "¿Cómo te sientes hoy?"</span>
+                <span class="streak-best" id="seg-streak-diario-mejor">Mejor: 0 días</span>
+              </div>
+              <div class="streak-card__main">
+                <strong class="streak-num" id="seg-streak-diario-num">0</strong>
+                <div>
+                  <p class="streak-unit" id="seg-streak-diario-unit">días seguidos escuchándote</p>
+                  <p class="small muted" id="seg-streak-diario-msg">Dedícate 30 segundos al día para registrar cómo te sientes.</p>
+                </div>
+              </div>
+              <div class="streak-week" id="seg-streak-week" aria-label="Registro de los últimos 7 días"></div>
+              <div class="streak-card__cta" id="seg-diario-cta-wrap">
+                <button class="btn btn-primary btn--sm" type="button" id="seg-btn-ir-diario">Registrar cómo me siento hoy</button>
+              </div>
+            </article>
+          </section>
+
           <div class="seg-header">
             <div class="seg-tabs" role="tablist" aria-label="Navegación de Unitrans App">
               <button class="filter-chip" type="button" role="tab" data-seg-tab="hormonas" aria-selected="true" aria-pressed="true">Hormonas y precios</button>
@@ -144,6 +180,16 @@
                     <input id="seg-bloqueador" type="text" placeholder="Ej. Espironolactona 50 mg">
                   </div>
                 </div>
+                <div class="field">
+                  <label for="seg-dias-compra">¿Cuántos días antes te avisamos para comprar tu hormona?</label>
+                  <select id="seg-dias-compra">
+                    <option value="3">3 días antes de la dosis</option>
+                    <option value="5" selected>5 días antes de la dosis (recomendado)</option>
+                    <option value="7">7 días antes de la dosis</option>
+                    <option value="10">10 días antes de la dosis</option>
+                  </select>
+                  <p class="field-help">Ideal para coordinar con tiempo en PLAFAM, Divacún o tu farmacia.</p>
+                </div>
                 <div class="seg-actions-row">
                   <button class="btn btn-primary" type="submit">Guardar mi esquema</button>
                 </div>
@@ -170,10 +216,11 @@
                   <p class="seg-big-date" id="seg-stat-proxima"></p>
                   <progress class="seg-progress" id="seg-ciclo-progreso" max="100" value="0" aria-label="Avance del ciclo hormonal"></progress>
                   <p class="small muted" id="seg-ciclo-etiqueta"></p>
+                  <p class="streak-buy-pill small" id="seg-stat-compra" hidden></p>
 
                   <div class="seg-actions-row">
                     <button class="btn btn-primary btn--sm" type="button" id="seg-btn-dosis-hoy">Registrar dosis aplicada hoy</button>
-                    <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-dosis">Añadir dosis al calendario (.ics)</button>
+                    <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-dosis">Calendario: compra + dosis (.ics)</button>
                   </div>
 
                   <div class="seg-control-box mt-14">
@@ -182,10 +229,39 @@
                     <p class="small muted" id="seg-stat-control-nota"></p>
                     <div class="seg-actions-row">
                       <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-control">Recordatorio de control (.ics)</button>
-                      <button class="btn btn-outline btn--sm" type="button" id="seg-notif-btn">Activar avisos del navegador</button>
                     </div>
-                    <p class="small muted" id="seg-notif-estado"></p>
                   </div>
+                </div>
+              </article>
+
+              <article class="card seg-notif-card" id="seg-notif-card">
+                <h3>Recordatorios amigables en tu teléfono</h3>
+                <p class="small">Elige qué avisos cariñosos quieres recibir para no olvidar tu registro diario, la compra de tus hormonas ni el día de tu aplicación. Todo es 100% privado en tu dispositivo.</p>
+                <div class="mod-form">
+                  <div class="notif-prefs">
+                    <label class="check">
+                      <input type="checkbox" id="seg-pref-diario" checked>
+                      <span>Recordatorio diario de <strong>"¿Cómo te sientes hoy?"</strong></span>
+                    </label>
+                    <div class="field notif-time-field">
+                      <label for="seg-pref-hora-diario">Hora del recordatorio diario</label>
+                      <input id="seg-pref-hora-diario" type="time" value="20:00">
+                    </div>
+                    <label class="check">
+                      <input type="checkbox" id="seg-pref-compra" checked>
+                      <span>Aviso anticipado para <strong>comprar tus hormonas</strong> antes de la dosis</span>
+                    </label>
+                    <label class="check">
+                      <input type="checkbox" id="seg-pref-dosis" checked>
+                      <span>Aviso el día antes y el día de <strong>colocarte la hormona</strong></span>
+                    </label>
+                  </div>
+                  <div class="seg-actions-row">
+                    <button class="btn btn-primary btn--sm" type="button" id="seg-notif-btn">Activar notificaciones en mi teléfono</button>
+                    <button class="btn btn-outline btn--sm" type="button" id="seg-notif-test">Probar aviso ahora</button>
+                    <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-diario">Alarma diaria en calendario (.ics)</button>
+                  </div>
+                  <p class="small muted" id="seg-notif-estado"></p>
                 </div>
               </article>
 
@@ -282,6 +358,13 @@
             <article class="card">
               <h3>¿Cómo te sientes hoy?</h3>
               <p class="small">Un espacio íntimo para acompañar tu proceso a tu propio ritmo. Nada de lo que escribas aquí sale de tu dispositivo.</p>
+              <div class="streak-inline-banner" id="seg-diario-racha-banner">
+                <div>
+                  <strong id="seg-diario-banner-title">Empieza hoy tu racha de autocuidado</strong>
+                  <p class="small muted" id="seg-diario-banner-sub">Anótalo cada día para conocerte mejor y celebrar tu proceso.</p>
+                </div>
+                <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-diario-2">Alarma diaria (.ics)</button>
+              </div>
               <form class="mod-form" id="seg-form-diario">
                 <div class="field">
                   <span class="field-label mt-0" id="seg-animo-lbl">Estado de ánimo <span class="req" aria-hidden="true">*</span></span>

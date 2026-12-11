@@ -562,6 +562,176 @@
   gap: 10px;
 }
 
+/* ---------- 4b. Rachas de autocuidado y recordatorios amigables ---------- */
+.streak-board {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.streak-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(103, 105, 190, 0.08);
+}
+.streak-card--hormona {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F5F1FA 100%);
+  border-color: #DCD6EE;
+}
+.streak-card--diario {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFF3EF 100%);
+  border-color: #FAD3C4;
+}
+.streak-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.streak-kicker {
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--brand-blue-dark);
+}
+.streak-card--diario .streak-kicker {
+  color: #C93A06;
+}
+.streak-best {
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+.streak-card__main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.streak-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 12px;
+  font-family: var(--font-title);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #fff;
+  background: var(--brand-blue);
+  border-radius: 18px;
+  flex-shrink: 0;
+}
+.streak-card--diario .streak-num {
+  background: var(--logo-orange);
+}
+.streak-card--hormona.is-active .streak-num {
+  background: var(--brand-green);
+}
+.streak-unit {
+  font-family: var(--font-title);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 2px;
+}
+.streak-foot {
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+}
+.streak-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.streak-day {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.streak-day__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #D8D1E6;
+  background: #fff;
+}
+.streak-day.is-done {
+  background: #E3F3F0;
+  border-color: #B4DFD7;
+  color: #246057;
+}
+.streak-day.is-done .streak-day__dot {
+  background: var(--brand-green);
+  border-color: var(--brand-green);
+}
+.streak-day.is-today:not(.is-done) {
+  border-color: var(--logo-orange);
+  color: #C93A06;
+}
+.streak-day.is-today:not(.is-done) .streak-day__dot {
+  border-color: var(--logo-orange);
+  background: #FFF1EB;
+}
+.streak-card__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.streak-buy-pill {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFF3EF;
+  border: 1px solid #FAD3C4;
+  color: #9A2F08;
+  font-weight: 600;
+}
+.streak-inline-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: #FFF6F3;
+  border: 1px solid #FAD3C4;
+  border-radius: var(--radius-sm);
+}
+.notif-prefs {
+  display: grid;
+  gap: 10px;
+}
+.notif-time-field {
+  max-width: 220px;
+  padding-left: 28px;
+}
+@media (min-width: 720px) {
+  .streak-board {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* ---------- 5. Flujo de Asesoría Paga + Guía textual de David ---------- */
 .advisory-tools {
   display: grid;
