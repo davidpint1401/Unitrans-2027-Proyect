@@ -68,9 +68,16 @@ create trigger trg_asesoria_sessions_updated_at
   for each row
   execute function public.set_asesoria_updated_at();
 
--- 5. Seguridad estricta: Row Level Security activado sin políticas públicas.
+-- 5. Seguridad estricta: Row Level Security activado sin políticas públicas
+--    y permisos explícitos únicamente para service_role (usado por Vercel Functions).
 alter table public.asesoria_sessions enable row level security;
 alter table public.asesoria_messages enable row level security;
+
+revoke all on table public.asesoria_sessions from anon, authenticated;
+revoke all on table public.asesoria_messages from anon, authenticated;
+grant usage on schema public to service_role;
+grant all on table public.asesoria_sessions to service_role;
+grant all on table public.asesoria_messages to service_role;
 
 -- 6. Buckets privados de Storage para comprobantes y notas de voz
 insert into storage.buckets (id, name, public)
