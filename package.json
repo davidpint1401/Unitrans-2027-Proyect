@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/davidpint1401/Unitrans-2027-Proyect#readme",
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "@vercel/analytics": "^2.0.1"
   }
 }

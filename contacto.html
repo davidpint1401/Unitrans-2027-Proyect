@@ -6,6 +6,11 @@
   <title>Contacto · Fundación Unitrans</title>
   <meta name="description" content="Empieza tu historia clínica, pide tu asesoría por Telegram, únete a nuestro canal de WhatsApp o escríbenos a fundaunitrans2020@gmail.com. Voluntariado y recursos.">
   <meta name="theme-color" content="#6769BE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Unitrans App">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta property="og:title" content="Contacto · Fundación Unitrans">
   <meta property="og:description" content="Empieza tu historia clínica, pide tu asesoría por Telegram, únete a nuestro canal de WhatsApp o escríbenos a fundaunitrans2020@gmail.com. Voluntariado y recursos.">
   <meta property="og:type" content="website">
@@ -15,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modulos.css">
   <!-- Vercel Web Analytics y Speed Insights (sin cookies; se activan en el panel de Vercel) -->
   <script src="analytics-init.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -227,7 +233,8 @@
           <h3 id="reg-exito-titulo">¡Gracias! Ya empezamos tu historia clínica</h3>
           <p id="reg-exito-texto">Recibimos tu registro. Ahora puedes ver los costos y contactos de cada especialista y los precios de las hormonas. Te escribiremos al correo o teléfono que nos diste.</p>
           <div class="hero__actions">
-            <a class="btn btn-primary" href="acompanamiento.html#especialistas">Ver especialistas</a>
+            <a class="btn btn-primary" href="app.html">Abrir Unitrans App</a>
+            <a class="btn btn-outline" href="acompanamiento.html#especialistas">Ver especialistas</a>
             <a class="btn btn-outline" href="acompanamiento.html#hormonas">Ver precios de hormonas</a>
           </div>
         </div>
@@ -346,7 +353,7 @@
           <article class="card">
             <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4v.8M12 17h.01"/></svg></span>
             <h3>¿Y si tengo menos de 18 años?</h3>
-            <p>Escríbenos y te orientamos. Las condiciones de atención para menores de 18 años están por confirmar.</p>
+            <p>Según el Art. 50 de la LOPNNA, desde los 14 años puedes iniciar por tu cuenta (o con representante si prefieres); menores de 14 años requieren acompañamiento de representante. El inicio de TRH es siempre decisión médica.</p>
           </article>
         </div>
       </div>
@@ -386,5 +393,6 @@
 
   <script src="registro.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="pwa.js" defer></script>
 </body>
 </html>

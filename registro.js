@@ -20,8 +20,21 @@
   var registrado = function () {
     try { return !!localStorage.getItem(CLAVE); } catch (e) { return false; }
   };
-  var desbloquear = function () {
-    try { localStorage.setItem(CLAVE, JSON.stringify({ v: 1, fecha: new Date().toISOString() })); } catch (e) { /* modo privado */ }
+  var sha256Uid = function (correo, tel4) {
+    var texto = 'unitrans-v1:' + String(correo || '').trim().toLowerCase() + ':' + String(tel4 || '').replace(/\D/g, '').slice(-4);
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('').slice(0, 24);
+      });
+    }
+    return Promise.resolve('local-default');
+  };
+  var desbloquear = function (uid) {
+    var payload = { v: uid ? 2 : 1, fecha: new Date().toISOString() };
+    if (uid) payload.uid = uid;
+    try { localStorage.setItem(CLAVE, JSON.stringify(payload)); } catch (e) { /* modo privado */ }
     document.documentElement.classList.remove('reg-locked');
   };
 
@@ -190,8 +203,8 @@
 
   /* ---------- Pantalla final ---------- */
   var formAcceso = $('form-acceso');
-  var mostrarExito = function (yaRegistrado) {
-    desbloquear();
+  var mostrarExito = function (yaRegistrado, uid) {
+    desbloquear(uid);
     // Limpiar inmediatamente los campos con datos personales del DOM
     form.reset();
     if (formAcceso) formAcceso.reset();
@@ -230,7 +243,11 @@
         return enviarAppsScript(url, consulta).catch(function (err) { errores.push(err); return null; });
       }))
         .then(function (res) {
-          if (res.some(function (j) { return j && j.registrado; })) return mostrarExito(true);
+          if (res.some(function (j) { return j && j.registrado; })) {
+            return sha256Uid(consulta.correo, consulta.telefono4).then(function (uid) {
+              mostrarExito(true, uid);
+            });
+          }
           // Si ninguno pudo responder, es un error de conexión y no un "no encontrado"
           if (errores.length === res.length) throw errores[0] || new Error('sin destino');
           botonAcceso.disabled = false;
@@ -332,7 +349,12 @@
         if (!confirmados) throw new Error('ningún destino confirmó');
         return res;
       })
-      .then(function (res) { mostrarExito(res.some(function (j) { return j && j.yaRegistrado; })); })
+      .then(function (res) {
+        var yaReg = res.some(function (j) { return j && j.yaRegistrado; });
+        return sha256Uid(d.correo, d.telefono).then(function (uid) {
+          mostrarExito(yaReg, uid);
+        });
+      })
       .catch(function () {
         // No se confirmó el guardado en Drive: los datos siguen en el formulario para reintentar
         boton.disabled = false;

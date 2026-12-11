@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unitrans App · Tu camino, acompañado</title>
+  <meta name="description" content="Unitrans App: seguimiento hormonal privado, precios BCV actualizados, recordatorios de consultas médicas, diario personal y espacio de asesoría supervisada.">
+  <meta name="theme-color" content="#6769BE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Unitrans App">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FF4D0C' d='M24 43C10 33 3.5 25.5 3.5 16.5 3.5 10 8.5 5 14.8 5c4 0 7.3 2.2 9.2 5.6C25.9 7.2 29.2 5 33.2 5 39.5 5 44.5 10 44.5 16.5 44.5 25.5 38 33 24 43z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modulos.css">
+  <script src="analytics-init.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+  <script src="registro-config.js"></script>
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html"><img src="assets/logo-unitrans.png" alt="Fundación Unitrans, volver a la web" width="486" height="183"></a>
+      <div class="app-header__actions">
+        <button class="btn btn-outline btn--sm" type="button" data-pwa-install>Instalar App</button>
+        <a class="btn btn-ghost btn--sm" href="acompanamiento.html">Web</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="section app-shell" id="seguimiento" aria-labelledby="app-title">
+      <div class="container" id="seguimiento-app">
+        <div class="seg-header">
+          <div>
+            <span class="eyebrow">Unitrans App · Espacio privado</span>
+            <h1 id="app-title" class="app-title">Tu camino, acompañado</h1>
+            <p class="muted mt-12">Seguimiento hormonal, recordatorios médicos, precios BCV actualizados, diario personal y tu espacio de asesoría paga supervisada por David Pinto.</p>
+          </div>
+          <div class="seg-header__meta">
+            <span class="seg-badge-privado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>Datos privados</span>
+          </div>
+        </div>
+
+        <!-- Puerta de inicio de sesión para usuarios registrados de Fundación Unitrans -->
+        <div class="seg-login-card" id="seg-login-gate">
+          <div class="seg-login-card__benefits">
+            <h2>Inicia sesión en Unitrans App</h2>
+            <p class="muted">Entra con el correo y los últimos 4 dígitos del teléfono con los que llenaste tu historia clínica. Al iniciar sesión se guardan tus dosis, recordatorios médicos, diario y podrás solicitar o abrir tu asesoría aprobada.</p>
+          </div>
+          <form class="mod-form" id="seg-form-login" novalidate>
+            <div class="seg-login-grid">
+              <div class="field">
+                <label for="seg-login-correo">Correo electrónico registrado</label>
+                <input id="seg-login-correo" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+              </div>
+              <div class="field">
+                <label for="seg-login-tel4">Últimos 4 dígitos de tu teléfono</label>
+                <input id="seg-login-tel4" type="text" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="1234" required>
+              </div>
+              <button class="btn btn-primary" type="submit">Entrar a Unitrans App</button>
+            </div>
+            <p class="form-status" id="seg-login-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="seg-actions-row">
+            <p class="small muted">¿Primera vez en Fundación Unitrans? <a href="contacto.html#registro">Completa tu historia clínica aquí (3 min)</a> para activar tu acceso.</p>
+          </div>
+        </div>
+
+        <!-- Workspace autenticado -->
+        <div id="seg-workspace" hidden>
+          <div class="seg-alertas" id="seg-alertas" aria-live="polite" hidden></div>
+
+          <div class="seg-header">
+            <div class="seg-tabs" role="tablist" aria-label="Navegación de Unitrans App">
+              <button class="filter-chip" type="button" role="tab" data-seg-tab="hormonas" aria-selected="true" aria-pressed="true">Hormonas y precios</button>
+              <button class="filter-chip" type="button" role="tab" data-seg-tab="citas" aria-selected="false" aria-pressed="false">Citas médicas</button>
+              <button class="filter-chip" type="button" role="tab" data-seg-tab="diario" aria-selected="false" aria-pressed="false">Mi diario</button>
+              <button class="filter-chip" type="button" role="tab" data-seg-tab="asesoria" aria-selected="false" aria-pressed="false">Mi asesoría</button>
+              <button class="filter-chip" type="button" role="tab" data-seg-tab="privacidad" aria-selected="false" aria-pressed="false">Respaldo y PDF</button>
+            </div>
+            <button class="btn btn-ghost btn--sm" type="button" id="seg-logout-btn">Cerrar sesión</button>
+          </div>
+
+          <!-- TAB 1: HORMONAS, DOSIS Y PRECIOS BCV -->
+          <div class="seg-grid" data-seg-panel="hormonas" role="tabpanel">
+            <article class="card">
+              <h3>Configura tu esquema hormonal</h3>
+              <p class="small">Basado en los esquemas prescritos por especialistas de la red bajo protocolo WPATH (SOC-8). Usa siempre la dosis indicada en tu récipe médico.</p>
+              <form class="mod-form" id="seg-form-regimen">
+                <div class="field">
+                  <label for="seg-preset">Esquema de referencia</label>
+                  <select id="seg-preset">
+                    <option value="">Elige un esquema o personaliza</option>
+                    <option value="mtf-valerato">MTF · Valerato de Estradiol 5 mg (cada 15 días / quincenal)</option>
+                    <option value="mtf-cipionato">MTF · Cipionato de Estradiol 5 mg (cada 15 días)</option>
+                    <option value="ftm-enantato">FTM · Enantato de Testosterona 250 mg (cada 21 días)</option>
+                    <option value="ftm-undecanoato">FTM · Undecanoato de Testosterona 1000 mg / 4 ml (cada 84 días)</option>
+                    <option value="custom">Personalizado (otra medicación o frecuencia)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="seg-med-nombre">Medicamento y dosis <span class="req" aria-hidden="true">*</span></label>
+                  <input id="seg-med-nombre" type="text" placeholder="Ej. Enantato de Testosterona 250 mg" required>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="seg-frecuencia">Cada cuántos días <span class="req" aria-hidden="true">*</span></label>
+                    <input id="seg-frecuencia" type="number" min="1" max="365" value="21" required>
+                  </div>
+                  <div class="field">
+                    <label for="seg-ultima-dosis">Última aplicación <span class="req" aria-hidden="true">*</span></label>
+                    <input id="seg-ultima-dosis" type="date" required>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="seg-inicio-trh">Fecha de inicio de TRH</label>
+                    <input id="seg-inicio-trh" type="date">
+                    <p class="field-help">Calcula tus controles WPATH (año 1 trimestral, luego semestral).</p>
+                  </div>
+                  <div class="field">
+                    <label for="seg-bloqueador">Complemento diario (opcional)</label>
+                    <input id="seg-bloqueador" type="text" placeholder="Ej. Espironolactona 50 mg">
+                  </div>
+                </div>
+                <div class="seg-actions-row">
+                  <button class="btn btn-primary" type="submit">Guardar mi esquema</button>
+                </div>
+                <p class="form-status" id="seg-regimen-status" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+
+            <div class="mod-form">
+              <article class="card seg-summary">
+                <div id="seg-resumen-vacio">
+                  <h3>Tu próxima dosis aparecerá aquí</h3>
+                  <p class="small">Completa tu esquema y la fecha de tu última aplicación para calcular automáticamente tu próxima dosis, tus controles médicos WPATH y crear recordatorios en tu calendario.</p>
+                </div>
+
+                <div id="seg-resumen-activo" hidden>
+                  <div class="seg-summary__top">
+                    <span class="small muted" id="seg-stat-medicamento"></span>
+                    <span class="seg-pill seg-pill--ok" id="seg-stat-cuenta"></span>
+                  </div>
+                  <p class="small muted">Próxima aplicación estimada</p>
+                  <p class="seg-big-date" id="seg-stat-proxima"></p>
+                  <progress class="seg-progress" id="seg-ciclo-progreso" max="100" value="0" aria-label="Avance del ciclo hormonal"></progress>
+                  <p class="small muted" id="seg-ciclo-etiqueta"></p>
+
+                  <div class="seg-actions-row">
+                    <button class="btn btn-primary btn--sm" type="button" id="seg-btn-dosis-hoy">Registrar dosis aplicada hoy</button>
+                    <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-dosis">Añadir dosis al calendario (.ics)</button>
+                  </div>
+
+                  <div class="seg-control-box mt-14">
+                    <strong class="small">Próximo control médico / laboratorios</strong>
+                    <p id="seg-stat-control"></p>
+                    <p class="small muted" id="seg-stat-control-nota"></p>
+                    <div class="seg-actions-row">
+                      <button class="btn btn-outline btn--sm" type="button" id="seg-btn-ics-control">Recordatorio de control (.ics)</button>
+                      <button class="btn btn-outline btn--sm" type="button" id="seg-notif-btn">Activar avisos del navegador</button>
+                    </div>
+                    <p class="small muted" id="seg-notif-estado"></p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card">
+                <h3>Historial reciente de dosis</h3>
+                <ul class="seg-list" id="seg-lista-dosis"></ul>
+              </article>
+            </div>
+
+            <article class="card seg-prices-card" aria-labelledby="seg-precios-title">
+              <div class="seg-summary__top">
+                <div>
+                  <h3 id="seg-precios-title">Precios actualizados de tus hormonas hoy</h3>
+                  <p class="small">Consultados automáticamente desde cada farmacia aliada con la tasa oficial del BCV. Toca el nombre de la farmacia para ir al enlace oficial.</p>
+                </div>
+                <div class="filter-bar mt-0" role="group" aria-label="Filtrar precios de hormonas">
+                  <button class="filter-chip" type="button" data-seg-precio-filtro="auto" aria-pressed="true">Mi esquema</button>
+                  <button class="filter-chip" type="button" data-seg-precio-filtro="fem" aria-pressed="false">Mujeres trans</button>
+                  <button class="filter-chip" type="button" data-seg-precio-filtro="masc" aria-pressed="false">Hombres trans</button>
+                  <button class="filter-chip" type="button" data-seg-precio-filtro="all" aria-pressed="false">Todos</button>
+                </div>
+              </div>
+              <p class="rate-bar mt-0" id="seg-precios-tasa" hidden></p>
+              <div class="seg-prices-grid" id="seg-precios-lista"></div>
+            </article>
+          </div>
+
+          <!-- TAB 2: RECORDATORIOS DE CONSULTAS Y ATENCIONES MÉDICAS -->
+          <div class="seg-grid" data-seg-panel="citas" role="tabpanel" hidden>
+            <article class="card">
+              <h3>Agregar recordatorio médico</h3>
+              <p class="small">Organiza tus sesiones de psicología, controles de endocrinología, ginecología o urología en PLAFAM, laboratorios (VIHvos/Corona), cirugía o asesoría.</p>
+              <form class="mod-form" id="seg-form-cita">
+                <div class="field">
+                  <label for="seg-cita-categoria">Área de atención <span class="req" aria-hidden="true">*</span></label>
+                  <select id="seg-cita-categoria" required>
+                    <option value="psicologia">Psicología (aval WPATH · mín. 4 sesiones)</option>
+                    <option value="ginecologia">Ginecología / Urología (salud sexual y reproductiva)</option>
+                    <option value="endocrinologia">Endocrinología / Terapia hormonal</option>
+                    <option value="laboratorio">Laboratorios y serologías (VIHvos / Corona / PLAFAM)</option>
+                    <option value="cirugia">Cirugía / Anestesiología (Hospital Vargas)</option>
+                    <option value="fisioterapia">Fisioterapia y rehabilitación</option>
+                    <option value="asesoria">Asesoría personalizada (David Pinto)</option>
+                    <option value="otra">Otra atención médica</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="seg-cita-titulo">Motivo o sesión <span class="req" aria-hidden="true">*</span></label>
+                  <input id="seg-cita-titulo" type="text" placeholder="Ej. Sesión 2 de psicología o Control trimestral" required>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="seg-cita-fecha">Fecha <span class="req" aria-hidden="true">*</span></label>
+                    <input id="seg-cita-fecha" type="date" required>
+                  </div>
+                  <div class="field">
+                    <label for="seg-cita-hora">Hora (opcional)</label>
+                    <input id="seg-cita-hora" type="time">
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="seg-cita-especialista">Especialista o centro</label>
+                    <input id="seg-cita-especialista" type="text" placeholder="Ej. Dra. Teresa Rossamando / PLAFAM">
+                  </div>
+                  <div class="field">
+                    <label for="seg-cita-modalidad">Modalidad</label>
+                    <select id="seg-cita-modalidad">
+                      <option value="Online">Online</option>
+                      <option value="Presencial">Presencial</option>
+                      <option value="Unitrans App">Unitrans App</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="seg-cita-nota">Preguntas o cosas por llevar (opcional)</label>
+                  <textarea id="seg-cita-nota" rows="2" placeholder="Ej. Llevar resultados de laboratorio, carpeta marrón..."></textarea>
+                </div>
+                <div class="seg-actions-row">
+                  <button class="btn btn-primary" type="submit">Guardar recordatorio</button>
+                </div>
+                <p class="form-status" id="seg-cita-status" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+
+            <article class="card">
+              <h3>Mis consultas y atenciones</h3>
+              <p class="notice notice--info small" id="seg-psico-resumen"></p>
+              <ul class="seg-list" id="seg-lista-citas"></ul>
+            </article>
+          </div>
+
+          <!-- TAB 3: CHECK-IN DIARIO Y DIARIO PERSONAL -->
+          <div class="seg-grid" data-seg-panel="diario" role="tabpanel" hidden>
+            <article class="card">
+              <h3>¿Cómo te sientes hoy?</h3>
+              <p class="small">Un espacio íntimo para acompañar tu proceso a tu propio ritmo. Nada de lo que escribas aquí sale de tu dispositivo.</p>
+              <form class="mod-form" id="seg-form-diario">
+                <div class="field">
+                  <span class="field-label mt-0" id="seg-animo-lbl">Estado de ánimo <span class="req" aria-hidden="true">*</span></span>
+                  <div class="mood-grid" role="radiogroup" aria-labelledby="seg-animo-lbl">
+                    <label class="pill-choice"><input type="radio" name="seg-animo" value="en-paz"><span>En paz</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-animo" value="con-animo"><span>Con ánimo</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-animo" value="orgullosx"><span>Orgullosx</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-animo" value="sensible"><span>Sensible</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-animo" value="cansadx"><span>Con cansancio</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-animo" value="con-dudas"><span>Con dudas</span></label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label mt-0" id="seg-energia-lbl">Nivel de energía (1 baja · 5 alta) <span class="req" aria-hidden="true">*</span></span>
+                  <div class="energy-scale" role="radiogroup" aria-labelledby="seg-energia-lbl">
+                    <label class="pill-choice"><input type="radio" name="seg-energia" value="1"><span>1</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-energia" value="2"><span>2</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-energia" value="3" checked><span>3</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-energia" value="4"><span>4</span></label>
+                    <label class="pill-choice"><input type="radio" name="seg-energia" value="5"><span>5</span></label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span class="field-label mt-0">Cambios percibidos hoy (opcional)</span>
+                  <div class="changes-grid">
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Piel distinta"><span>Piel distinta</span></label>
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Cambios en la voz"><span>Cambios en la voz</span></label>
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Sensibilidad corporal"><span>Sensibilidad corporal</span></label>
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Más fuerza o energía"><span>Más fuerza o energía</span></label>
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Cambios de sueño"><span>Cambios de sueño</span></label>
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Cambios de apetito"><span>Cambios de apetito</span></label>
+                    <label class="pill-choice"><input type="checkbox" name="seg-cambios" value="Bienestar emocional"><span>Bienestar emocional</span></label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="seg-diario-nota">Diario personal (opcional)</label>
+                  <textarea id="seg-diario-nota" rows="3" placeholder="Anota cómo viviste hoy tu proceso o dudas para comentar en tu próxima consulta..."></textarea>
+                </div>
+
+                <div class="seg-actions-row">
+                  <button class="btn btn-primary" type="submit">Guardar check-in</button>
+                </div>
+                <p class="form-status" id="seg-diario-status" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+
+            <article class="card">
+              <h3>Entradas recientes de tu diario</h3>
+              <ul class="seg-list" id="seg-lista-diario"></ul>
+            </article>
+          </div>
+
+          <!-- TAB 4: ASESORÍA PAGA EXCLUSIVA EN LA APP (REQUIERE APROBACIÓN DE DAVID) -->
+          <div id="asesoria" data-seg-panel="asesoria" role="tabpanel" hidden>
+            <div id="app-asesoria-root">
+              <p class="notice notice--info small mb-16" id="app-asesoria-mode-note" hidden></p>
+
+              <!-- ESTADO A: SOLICITAR Y SUBIR COMPROBANTE DE PAGO -->
+              <div class="seg-grid" id="as-view-request">
+                <article class="card">
+                  <span class="eyebrow">Asesoría paga · Exclusiva en la App</span>
+                  <h3>Solicita tu asesoría paso a paso con David Pinto</h3>
+                  <p class="small">Cuando David verifique y apruebe tu pago, se desbloqueará aquí mismo tu <strong>chat privado con texto y notas de voz</strong> donde recibirás toda la guía paso a paso (FTM, MTF o no binaria), analizando tus respuestas junto a la IA supervisada en vivo por David.</p>
+
+                  <form class="mod-form" id="as-form-request" novalidate>
+                    <div class="field-grid">
+                      <div class="field">
+                        <label for="as-nombre">Nombre con el que te identificas <span class="req" aria-hidden="true">*</span></label>
+                        <input id="as-nombre" type="text" autocomplete="given-name" placeholder="Tu nombre elegido" required>
+                      </div>
+                      <div class="field">
+                        <label for="as-ruta">Tu camino / enfoque <span class="req" aria-hidden="true">*</span></label>
+                        <select id="as-ruta" required>
+                          <option value="FTM">Hombre trans / Transmasculino (FTM)</option>
+                          <option value="MTF">Mujer trans / Transfemenina (MTF)</option>
+                          <option value="No binario">Persona no binaria</option>
+                          <option value="General">Aún explorando / Dudas generales</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="as-tema">Tema principal que quieres resolver <span class="req" aria-hidden="true">*</span></label>
+                      <select id="as-tema" required>
+                        <option value="Inicio de TRH y ruta completa">Inicio de TRH y ruta completa (WPATH SOC-8)</option>
+                        <option value="Especialistas, horarios y costos">Especialistas, horarios y costos</option>
+                        <option value="Convenios PLAFAM / VIHvos / Divacún">Convenios PLAFAM / VIHvos / Divacún</option>
+                        <option value="Cirugía y requisitos (Hospital Vargas / Argentina)">Cirugía y requisitos (Hospital Vargas / Argentina)</option>
+                        <option value="Legal / SAIME / Aval psicológico">Legal / SAIME / Aval psicológico</option>
+                        <option value="Dudas generales">Dudas generales sobre mi proceso</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label for="as-metodo">Método de pago usado <span class="req" aria-hidden="true">*</span></label>
+                      <select id="as-metodo" required>
+                        <option value="bs">Bolívares (Bancamiga · Pago Móvil / Transferencia)</option>
+                        <option value="usdt">USDT (Binance Pay)</option>
+                      </select>
+                    </div>
+
+                    <div class="field-grid">
+                      <div class="field">
+                        <label for="as-referencia">Número de referencia <span class="req" aria-hidden="true">*</span></label>
+                        <input id="as-referencia" type="text" placeholder="Ej. 482910" required>
+                      </div>
+                      <div class="field">
+                        <label for="as-comprobante">Captura de comprobante <span class="req" aria-hidden="true">*</span></label>
+                        <input id="as-comprobante" type="file" accept="image/*" required>
+                      </div>
+                    </div>
+
+                    <div class="receipt-preview" id="as-preview-wrap" hidden>
+                      <img id="as-preview-img" alt="Vista previa del comprobante">
+                      <div>
+                        <strong class="small" id="as-preview-name"></strong>
+                        <p class="small muted">Se enviará de forma privada solo para verificación de David.</p>
+                      </div>
+                    </div>
+
+                    <div class="seg-actions-row">
+                      <button class="btn btn-primary" type="submit" id="as-btn-submit">Enviar comprobante para aprobación</button>
+                    </div>
+                    <p class="form-status" id="as-request-status" role="status" aria-live="polite"></p>
+                  </form>
+                </article>
+
+                <article class="card">
+                  <h3>Datos oficiales de pago</h3>
+                  <p class="small">Tarifa vigente: <strong data-asesoria-tarifa>15.000 Bs o $10 USDT</strong>. El chat se activa en cuanto David valide tu pago (horario de validación: L–V, 11:00 am – 6:00 pm).</p>
+
+                  <div class="pay-card">
+                    <dl>
+                      <div class="pay-row">
+                        <div><dt>Bolívares · Bancamiga</dt><dd data-asesoria-bs>15.000 Bs</dd></div>
+                        <button class="btn-copy" type="button" data-asesoria-copy-bs data-copy-value="15000">Copiar</button>
+                      </div>
+                      <div class="pay-row">
+                        <div><dt>Cédula de identidad</dt><dd>26.221.000</dd></div>
+                        <button class="btn-copy" type="button" data-copy-value="26221000">Copiar</button>
+                      </div>
+                      <div class="pay-row">
+                        <div><dt>Teléfono (Pago Móvil)</dt><dd>0414-1305217</dd></div>
+                        <button class="btn-copy" type="button" data-copy-value="04141305217">Copiar</button>
+                      </div>
+                      <div class="pay-row">
+                        <div><dt>Cuenta Bancamiga</dt><dd>0172 0111 5011 1969 9435</dd></div>
+                        <button class="btn-copy" type="button" data-copy-value="01720111501119699435">Copiar</button>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <div class="pay-card mt-12">
+                    <dl>
+                      <div class="pay-row">
+                        <div><dt>USDT · Binance Pay</dt><dd data-asesoria-usdt>$10 USDT</dd></div>
+                        <button class="btn-copy" type="button" data-asesoria-copy-usdt data-copy-value="10">Copiar</button>
+                      </div>
+                      <div class="pay-row">
+                        <div><dt>Binance Pay ID</dt><dd>224402105</dd></div>
+                        <button class="btn-copy" type="button" data-copy-value="224402105">Copiar</button>
+                      </div>
+                    </dl>
+                  </div>
+                </article>
+              </div>
+
+              <!-- ESTADO B: PENDIENTE DE APROBACIÓN (O RECHAZADO) -->
+              <article class="card" id="as-view-pending" hidden>
+                <span class="eyebrow">Validación en curso</span>
+                <h3 id="as-pending-title">Tu pago está pendiente de aprobación por David</h3>
+                <p id="as-pending-desc">Recibimos tu comprobante y referencia. En cuanto David confirme el pago, tu chat interactivo paso a paso (con texto y audios) se abrirá automáticamente aquí mismo, sin salir de Unitrans App.</p>
+                <dl class="service-meta" id="as-pending-meta"></dl>
+                <div class="seg-actions-row">
+                  <button class="btn btn-primary btn--sm" type="button" id="as-btn-refresh">Comprobar si ya fue aprobado</button>
+                  <button class="btn btn-outline btn--sm" type="button" id="as-btn-new-request" hidden>Enviar nuevo comprobante</button>
+                </div>
+                <p class="form-status" id="as-pending-status" role="status" aria-live="polite"></p>
+              </article>
+
+              <!-- ESTADO C: CHAT PRIVADO APROBADO (TEXTO + AUDIOS + PASO A PASO + IA SUPERVISADA POR DAVID) -->
+              <article class="card paid-chat" id="as-view-chat" hidden>
+                <div class="paid-chat__header">
+                  <div>
+                    <span class="eyebrow">Asesoría aprobada · Supervisada por David Pinto</span>
+                    <h3 id="as-chat-title">Tu sesión paso a paso</h3>
+                    <p class="small muted" id="as-chat-subtitle">Escribe o graba notas de voz aquí mismo. Analizamos tus respuestas paso por paso y David supervisa el chat contigo.</p>
+                  </div>
+                  <button class="btn btn-outline btn--sm" type="button" id="as-btn-sync">Actualizar chat</button>
+                </div>
+
+                <ol class="step-progress" id="as-step-bar" aria-label="Progreso de tu asesoría paso a paso">
+                  <li data-chat-step="1"><span>1</span> Psicología y aval</li>
+                  <li data-chat-step="2"><span>2</span> Salud sexual</li>
+                  <li data-chat-step="3"><span>3</span> Endocrinología y convenios</li>
+                  <li data-chat-step="4"><span>4</span> Cirugía, legal y cuidados</li>
+                </ol>
+
+                <div class="chat-log paid-chat__log" id="as-chat-log" role="log" aria-live="polite" aria-label="Mensajes de tu asesoría privada"></div>
+
+                <div class="paid-chat__quick" id="as-chat-quick">
+                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Todo claro en este paso, pasemos al siguiente paso.">Todo claro, siguiente paso</button>
+                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Tengo una duda sobre este paso antes de avanzar.">Tengo una duda aquí</button>
+                  <button class="filter-chip chat-chip" type="button" data-quick-reply="Ya tengo aval psicológico externo, ¿qué requisitos debe cumplir?">Ya tengo aval externo</button>
+                </div>
+
+                <!-- Grabador de audio nativo dentro de la App -->
+                <div class="voice-bar" id="as-voice-bar" hidden>
+                  <span class="voice-bar__dot" aria-hidden="true"></span>
+                  <span class="small" id="as-voice-timer">Grabando audio… 00:00</span>
+                  <div class="seg-actions-row mt-0">
+                    <button class="btn btn-primary btn--sm" type="button" id="as-voice-send">Enviar audio</button>
+                    <button class="btn btn-ghost btn--sm" type="button" id="as-voice-cancel">Cancelar</button>
+                  </div>
+                </div>
+
+                <form class="paid-chat__composer" id="as-chat-form">
+                  <button class="btn btn-outline btn--sm voice-trigger" type="button" id="as-btn-mic" aria-label="Grabar nota de voz">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+                    <span>Audio</span>
+                  </button>
+                  <label class="visually-hidden" for="as-chat-input">Escribe tu mensaje o respuesta</label>
+                  <input id="as-chat-input" type="text" placeholder="Escribe tu respuesta o duda..." autocomplete="off">
+                  <button class="btn btn-primary btn--sm" type="submit" id="as-btn-send">Enviar</button>
+                </form>
+                <p class="form-status" id="as-chat-status" role="status" aria-live="polite"></p>
+              </article>
+            </div>
+          </div>
+
+          <!-- TAB 5: PRIVACIDAD, RESPALDO CIFRADO Y PDF PARA CONSULTA -->
+          <div class="seg-grid" data-seg-panel="privacidad" role="tabpanel" hidden>
+            <article class="card">
+              <h3>Resumen PDF para llevar a consulta</h3>
+              <p class="small">Genera una hoja clara y respetuosa con tu esquema hormonal, historial de dosis, consultas registradas y evolución de bienestar. Se crea en tu navegador sin enviar datos a ningún servidor.</p>
+              <label class="check">
+                <input type="checkbox" id="seg-pdf-incluir-notas">
+                <span>Incluir también mis notas personales del diario en el PDF</span>
+              </label>
+              <div class="seg-actions-row">
+                <button class="btn btn-primary" type="button" id="seg-btn-pdf">Imprimir o guardar como PDF</button>
+              </div>
+
+              <div class="seg-danger-box mt-16">
+                <strong class="small">Control total de tu privacidad</strong>
+                <p class="small muted">Si estás en un teléfono compartido o quieres empezar desde cero, puedes borrar de inmediato todos tus registros locales.</p>
+                <div class="seg-actions-row">
+                  <button class="btn btn-outline btn--sm" type="button" id="seg-btn-wipe-ask">Borrar mis datos locales</button>
+                </div>
+                <div id="seg-wipe-confirm" hidden>
+                  <p class="small"><strong>¿Segurx?</strong> Esta acción borra tu esquema, citas y diario de este dispositivo (si tienes un respaldo cifrado podrás restaurarlo luego).</p>
+                  <div class="seg-actions-row">
+                    <button class="btn btn-primary btn--sm" type="button" id="seg-btn-wipe-do">Sí, borrar todo</button>
+                    <button class="btn btn-ghost btn--sm" type="button" id="seg-btn-wipe-cancel">Cancelar</button>
+                  </div>
+                </div>
+                <p class="form-status" id="seg-wipe-status" role="status" aria-live="polite"></p>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Respaldo cifrado (cambiar de teléfono)</h3>
+              <p class="small">Tus datos se cifran localmente con <strong>AES-GCM 256-bit</strong> y la contraseña que elijas. Nadie puede leer el archivo sin tu clave.</p>
+
+              <form class="mod-form" id="seg-form-export">
+                <div class="field">
+                  <label for="seg-export-pass">Crea una contraseña para exportar</label>
+                  <input id="seg-export-pass" type="password" minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                </div>
+                <div class="seg-actions-row">
+                  <button class="btn btn-outline btn--sm" type="submit">Descargar respaldo cifrado (.json)</button>
+                </div>
+                <p class="form-status" id="seg-export-status" role="status" aria-live="polite"></p>
+              </form>
+
+              <form class="mod-form mt-16" id="seg-form-import">
+                <div class="field">
+                  <label for="seg-import-file">Restaurar desde un archivo de respaldo</label>
+                  <input id="seg-import-file" type="file" accept=".json,application/json">
+                </div>
+                <div class="field">
+                  <label for="seg-import-pass">Contraseña del respaldo</label>
+                  <input id="seg-import-pass" type="password" autocomplete="off" placeholder="Tu contraseña de respaldo">
+                </div>
+                <div class="seg-actions-row">
+                  <button class="btn btn-outline btn--sm" type="submit">Restaurar respaldo</button>
+                </div>
+                <p class="form-status" id="seg-import-status" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="seg-print-report" class="print-report" aria-hidden="true"></div>
+
+  <script src="asesoria-config.js" defer></script>
+  <script src="david-guia-data.js" defer></script>
+  <script src="pwa.js" defer></script>
+  <script src="asesoria.js" defer></script>
+  <script src="seguimiento.js" defer></script>
+  <script src="app-asesoria.js" defer></script>
+</body>
+</html>

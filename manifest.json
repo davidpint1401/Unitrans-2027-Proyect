@@ -1,0 +1,58 @@
+{
+  "id": "/app.html",
+  "name": "Unitrans App · Fundación Unitrans",
+  "short_name": "Unitrans App",
+  "description": "Seguimiento hormonal privado, precios BCV actualizados, recordatorios médicos, diario personal y asesoría paso a paso supervisada por David Pinto.",
+  "lang": "es-VE",
+  "dir": "ltr",
+  "start_url": "/app.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F1FA",
+  "theme_color": "#6769BE",
+  "categories": ["health", "medical", "lifestyle"],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mi Seguimiento Hormonal",
+      "short_name": "Seguimiento",
+      "description": "Revisa tu próxima dosis, precios BCV, citas médicas y diario",
+      "url": "/app.html",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mi Asesoría",
+      "short_name": "Asesoría",
+      "description": "Solicita o entra a tu chat privado de asesoría supervisada",
+      "url": "/app.html#asesoria",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Especialistas",
+      "short_name": "Especialistas",
+      "description": "Directorio de profesionales de la red Unitrans",
+      "url": "/acompanamiento.html#especialistas",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

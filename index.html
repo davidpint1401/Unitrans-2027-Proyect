@@ -6,6 +6,11 @@
   <title>Fundación Unitrans · Tu camino, acompañado</title>
   <meta name="description" content="Red de acompañamiento para personas trans y no binarias en Venezuela desde 2018. Asesoría personalizada, especialistas y terapia hormonal por convenio, con protocolos WPATH (SOC-8).">
   <meta name="theme-color" content="#6769BE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Unitrans App">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta property="og:title" content="Fundación Unitrans · Tu camino, acompañado">
   <meta property="og:description" content="Red de acompañamiento para personas trans y no binarias en Venezuela desde 2018. Asesoría personalizada, especialistas y terapia hormonal por convenio, con protocolos WPATH (SOC-8).">
   <meta property="og:type" content="website">
@@ -15,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modulos.css">
   <!-- Vercel Web Analytics y Speed Insights (sin cookies; se activan en el panel de Vercel) -->
   <script src="analytics-init.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -90,7 +96,7 @@
           <a class="card" href="acompanamiento.html#hormonas">
             <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></span>
             <h3>Terapia hormonal</h3>
-            <p>Requisitos y precios por convenio.</p>
+            <p>Requisitos, precios y seguimiento personal.</p>
             <span class="card__arrow">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
           <a class="card" href="contacto.html">
@@ -99,6 +105,19 @@
             <p>Escríbenos o empieza tu historia clínica.</p>
             <span class="card__arrow">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </a>
+        </div>
+        <div class="app-download-bar" id="descargar-app" aria-label="Descargar Unitrans App">
+          <div class="app-download-bar__info">
+            <img class="pwa-banner__icon" src="assets/icons/icon-192.png" alt="" width="44" height="44">
+            <div>
+              <p class="pwa-banner__title">Unitrans App · Descárgala directo en tu teléfono</p>
+              <p class="pwa-banner__text">Lleva tu seguimiento hormonal, recordatorios de consultas médicas, precios actualizados BCV y tu espacio de asesoría directo en tu pantalla de inicio (Android e iOS).</p>
+            </div>
+          </div>
+          <div class="app-download-bar__actions">
+            <button class="btn btn-primary btn--sm" type="button" data-pwa-install>Descargar Unitrans App</button>
+            <a class="btn btn-outline btn--sm" href="app.html">Abrir Unitrans App</a>
+          </div>
         </div>
       </div>
     </section>
@@ -130,7 +149,7 @@
           <h2 id="advisory-title">Asesoría y acompañamiento: te explicamos cada paso</h2>
           <p class="mt-14">Un espacio uno a uno con David Pinto, hombre trans con 8 años en este camino y director de la Fundación. Es para quienes quieren evitar pérdidas de tiempo y confusiones con el protocolo, o simplemente necesitan que alguien les tienda la mano.</p>
           <div class="hero__actions">
-            <a class="btn btn-primary" href="https://t.me/FundacionUnitransOf" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 4 3 11l6 2.5L11.5 20l3-4.5L19 19z"/><path d="m9 13.5 7-5.5"/></svg>Pedir mi asesoría por Telegram<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+            <a class="btn btn-primary" href="app.html#asesoria">Solicitar asesoría en Unitrans App</a>
             <a class="btn btn-outline" href="acompanamiento.html#asesoria">Cómo funciona</a>
           </div>
         </div>
@@ -138,7 +157,7 @@
           <div class="advisory__person"><span class="avatar avatar--blue" aria-hidden="true"><span class="avatar__initials">DP</span><img src="https://woooth.stripocdn.email/content/guids/CABINET_3935b96dc28b17f539e4487267e9972f4f26c60d965d8f13517356951e308922/images/profilepic_5.png" alt="" width="72" height="72" loading="lazy" decoding="async" data-fallback="remove"></span><div><strong>David Pinto</strong><p class="small muted">Asesoría y acompañamiento</p></div></div>
           <h3>¿Qué incluye?</h3>
           <ul class="checklist"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Una primera conversación de 60 minutos.</strong> Para entender qué necesitas y por dónde empezar.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Información clara sobre lo legal, lo médico y lo social.</strong> Basada en la experiencia propia como persona trans y director de la Fundación.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Tips y recursos útiles.</strong> Lo que se ha ido recogiendo en estos años de camino.</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10"/></svg><span><strong>Un espacio sin juicios.</strong> Para preguntar todo eso que no sabes a quién preguntarle.</span></li></ul>
-          <p class="small muted">Modalidad online · Costo: consultar por Telegram</p>
+          <p class="small muted">Exclusiva en Unitrans App · <span data-asesoria-horario>Lunes a viernes, 11:00 am – 6:00 pm (previa cita)</span> · Costo: <strong data-asesoria-tarifa>15.000 Bs o $10 USDT</strong></p>
         </div>
       </div>
     </section>
@@ -401,7 +420,10 @@
     </div>
   </footer>
 
+  <script src="asesoria-config.js" defer></script>
   <script src="registro.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="pwa.js" defer></script>
+  <script src="asesoria.js" defer></script>
 </body>
 </html>

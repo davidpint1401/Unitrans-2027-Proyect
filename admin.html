@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de Supervisión · David Pinto · Fundación Unitrans</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#6769BE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FF4D0C' d='M24 43C10 33 3.5 25.5 3.5 16.5 3.5 10 8.5 5 14.8 5c4 0 7.3 2.2 9.2 5.6C25.9 7.2 29.2 5 33.2 5 39.5 5 44.5 10 44.5 16.5 44.5 25.5 38 33 24 43z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modulos.css">
+</head>
+<body class="app-body">
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html"><img src="assets/logo-unitrans.png" alt="Fundación Unitrans" width="486" height="183"></a>
+      <div class="app-header__actions">
+        <a class="btn btn-outline btn--sm" href="app.html">Ver App</a>
+        <button class="btn btn-ghost btn--sm" type="button" id="adm-logout" hidden>Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="section app-shell" aria-labelledby="adm-title">
+      <div class="container">
+        <div class="seg-header">
+          <div>
+            <span class="eyebrow">Solo coordinación · David Pinto</span>
+            <h1 id="adm-title" class="app-title">Supervisión de asesorías y pagos</h1>
+            <p class="muted mt-12">Aprueba pagos de 15.000 Bs / $10 USDT, escucha notas de voz, supervisa a la IA y responde directamente en cada chat.</p>
+          </div>
+          <button class="btn btn-outline btn--sm" type="button" id="adm-refresh" hidden>Actualizar</button>
+        </div>
+
+        <p class="notice notice--info small mb-16" id="adm-mode-note" hidden></p>
+
+        <!-- Login de administración -->
+        <article class="seg-login-card" id="adm-login-card">
+          <h2>Acceso de coordinación</h2>
+          <p class="muted">Ingresa tu clave de administración (`ADMIN_PASSWORD` en Vercel). En vista previa local puedes entrar directamente con cualquier clave para probar el flujo completo.</p>
+          <form class="mod-form" id="adm-login-form">
+            <div class="seg-login-grid">
+              <div class="field">
+                <label for="adm-pass">Clave de administración</label>
+                <input id="adm-pass" type="password" autocomplete="current-password" placeholder="Clave privada de David" required>
+              </div>
+              <button class="btn btn-primary" type="submit">Entrar al panel</button>
+            </div>
+            <p class="form-status" id="adm-login-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <!-- Panel principal -->
+        <div id="adm-workspace" hidden>
+          <div class="seg-tabs" role="tablist" aria-label="Secciones de supervisión">
+            <button class="filter-chip" type="button" role="tab" data-adm-tab="pending" aria-selected="true" aria-pressed="true">Pagos por aprobar (<span id="adm-count-pending">0</span>)</button>
+            <button class="filter-chip" type="button" role="tab" data-adm-tab="active" aria-selected="false" aria-pressed="false">Chats activos (<span id="adm-count-active">0</span>)</button>
+          </div>
+
+          <!-- TAB 1: PAGOS PENDIENTES -->
+          <div id="adm-panel-pending" class="adm-list"></div>
+
+          <!-- TAB 2: SUPERVISIÓN DE CHATS ACTIVOS -->
+          <div id="adm-panel-active" class="adm-chat-layout" hidden>
+            <aside class="card adm-sessions">
+              <h3>Sesiones aprobadas</h3>
+              <div class="seg-list" id="adm-sessions-list"></div>
+            </aside>
+
+            <section class="card paid-chat" id="adm-chat-pane">
+              <div id="adm-chat-empty">
+                <h3>Selecciona un chat para supervisar</h3>
+                <p class="small muted">Aquí verás los textos y audios del paciente, las respuestas generadas por la IA y podrás responder tú mismo o pausar la IA cuando quieras.</p>
+              </div>
+
+              <div id="adm-chat-active" hidden>
+                <div class="paid-chat__header">
+                  <div>
+                    <h3 id="adm-chat-user"></h3>
+                    <p class="small muted" id="adm-chat-meta"></p>
+                  </div>
+                  <div class="seg-actions-row mt-0">
+                    <label class="visually-hidden" for="adm-step-select">Paso actual</label>
+                    <select id="adm-step-select" class="adm-select-sm">
+                      <option value="1">Paso 1 · Psicología</option>
+                      <option value="2">Paso 2 · Salud sexual</option>
+                      <option value="3">Paso 3 · Endocrinología</option>
+                      <option value="4">Paso 4 · Cirugía y cuidados</option>
+                    </select>
+                    <button class="btn btn-outline btn--sm" type="button" id="adm-toggle-ai">IA activa</button>
+                  </div>
+                </div>
+
+                <div class="chat-log paid-chat__log" id="adm-chat-log" role="log" aria-live="polite"></div>
+
+                <div class="voice-bar" id="adm-voice-bar" hidden>
+                  <span class="voice-bar__dot" aria-hidden="true"></span>
+                  <span class="small" id="adm-voice-timer">Grabando respuesta de David… 00:00</span>
+                  <div class="seg-actions-row mt-0">
+                    <button class="btn btn-primary btn--sm" type="button" id="adm-voice-send">Enviar audio</button>
+                    <button class="btn btn-ghost btn--sm" type="button" id="adm-voice-cancel">Cancelar</button>
+                  </div>
+                </div>
+
+                <form class="paid-chat__composer" id="adm-reply-form">
+                  <button class="btn btn-outline btn--sm voice-trigger" type="button" id="adm-btn-mic" aria-label="Grabar audio como David">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+                    <span>Audio</span>
+                  </button>
+                  <label class="visually-hidden" for="adm-reply-input">Responder como David Pinto</label>
+                  <input id="adm-reply-input" type="text" placeholder="Escribe como David Pinto directamente al paciente..." autocomplete="off">
+                  <button class="btn btn-primary btn--sm" type="submit">Responder</button>
+                </form>
+                <p class="form-status" id="adm-chat-status" role="status" aria-live="polite"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>
