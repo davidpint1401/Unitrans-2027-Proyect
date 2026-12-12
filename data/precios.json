@@ -1,11 +1,11 @@
 {
-  "actualizado": "2026-12-11T04:22:40.189Z",
+  "actualizado": "2026-12-12T04:10:16.344Z",
   "tasa": {
-    "usd": 939.3233,
-    "eur": 1014.03707528,
+    "usd": 939.5581,
+    "eur": 1013.58588269,
     "fecha_valor": null,
     "fuente": "bcv.org.ve",
-    "verificado": "2026-12-11T04:22:32.614Z",
+    "verificado": "2026-12-12T04:10:09.530Z",
     "estado": "ok"
   },
   "productos": {
@@ -17,7 +17,7 @@
         "precio_origen": 6,
         "moneda_origen": "USD",
         "usd": 6,
-        "bs": 5635.94,
+        "bs": 5637.35,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -31,7 +31,7 @@
         "precio_origen": 14.13,
         "moneda_origen": "USD",
         "usd": 14.13,
-        "bs": 13272.64,
+        "bs": 13275.96,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -40,13 +40,13 @@
         "url": "https://www.farmatodo.com.ve/producto/111023674-estradiol--noretisterona-mesigyna-instayect",
         "referencia": 17.12,
         "moneda_referencia": "USD",
-        "precio_origen": 16696,
+        "precio_origen": 17142,
         "moneda_origen": "VES",
-        "usd": 17.77,
-        "bs": 16696,
+        "usd": 18.24,
+        "bs": 17142,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:33.607Z"
+        "verificado": "2026-12-12T04:10:10.420Z"
       },
       "locatel": {
         "url": "https://www.locatel.com.ve/mesigyna_inyectable_11_cc/p",
@@ -54,11 +54,11 @@
         "moneda_referencia": "USD",
         "precio_origen": 16566.2,
         "moneda_origen": "VES",
-        "usd": 17.64,
+        "usd": 17.63,
         "bs": 16566.2,
         "origen": "vtex",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:34.582Z"
+        "verificado": "2026-12-12T04:10:11.260Z"
       }
     },
     "espironolactona": {
@@ -69,7 +69,7 @@
         "precio_origen": 7.56,
         "moneda_origen": "USD",
         "usd": 7.56,
-        "bs": 7101.28,
+        "bs": 7103.06,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -84,19 +84,19 @@
         "bs": 9668,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:35.652Z"
+        "verificado": "2026-12-12T04:10:12.415Z"
       },
       "locatel": {
         "url": "https://www.locatel.com.ve/siefried_espironolactona_25mg_x_30_tabletas/p",
         "referencia": 7.6,
         "moneda_referencia": "USD",
-        "precio_origen": 7526.46,
+        "precio_origen": 7533.84,
         "moneda_origen": "VES",
-        "usd": 8.01,
-        "bs": 7526.46,
+        "usd": 8.02,
+        "bs": 7533.84,
         "origen": "vtex",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:37.390Z"
+        "verificado": "2026-12-12T04:10:14.091Z"
       }
     },
     "enanbolic": {
@@ -107,7 +107,7 @@
         "precio_origen": 85,
         "moneda_origen": "USD",
         "usd": 85,
-        "bs": 79842.48,
+        "bs": 79862.44,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -118,11 +118,11 @@
         "moneda_referencia": "USD",
         "precio_origen": 67298,
         "moneda_origen": "VES",
-        "usd": 71.65,
+        "usd": 71.63,
         "bs": 67298,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:38.487Z"
+        "verificado": "2026-12-12T04:10:14.960Z"
       },
       "suplementos": {
         "url": "https://suplementosvenezuela.com/products/enanbolic-10-amp",
@@ -130,11 +130,11 @@
         "moneda_referencia": "EUR",
         "precio_origen": 95,
         "moneda_origen": "EUR",
-        "usd": 102.56,
-        "bs": 96333.52,
+        "usd": 102.49,
+        "bs": 96290.66,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:38.885Z"
+        "verificado": "2026-12-12T04:10:15.443Z"
       },
       "badan": {
         "url": "https://farmaciabadan.com/6972-testosterona-testosterona-enantato-250mg-ml-enanbolic",
@@ -143,7 +143,7 @@
         "precio_origen": 6.63,
         "moneda_origen": "USD",
         "usd": 6.63,
-        "bs": 6227.71,
+        "bs": 6229.27,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -157,7 +157,7 @@
         "precio_origen": 103,
         "moneda_origen": "USD",
         "usd": 103,
-        "bs": 96750.3,
+        "bs": 96774.48,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
@@ -168,11 +168,11 @@
         "moneda_referencia": "USD",
         "precio_origen": 81728,
         "moneda_origen": "VES",
-        "usd": 87.01,
+        "usd": 86.99,
         "bs": 81728,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:39.831Z"
+        "verificado": "2026-12-12T04:10:16.099Z"
       },
       "suplementos": {
         "url": "https://suplementosvenezuela.com/products/testobolic-nebido-undecanoate-testosterone-1-000mg",
@@ -180,11 +180,11 @@
         "moneda_referencia": "EUR",
         "precio_origen": 110,
         "moneda_origen": "EUR",
-        "usd": 118.75,
-        "bs": 111544.08,
+        "usd": 118.67,
+        "bs": 111494.45,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-11T04:22:40.153Z"
+        "verificado": "2026-12-12T04:10:16.290Z"
       },
       "badan": {
         "url": "https://farmaciabadan.com/5784-testosterona-testostero-undecanoato-1g-4ml-testobolic",
@@ -193,7 +193,7 @@
         "precio_origen": 85.8,
         "moneda_origen": "USD",
         "usd": 85.8,
-        "bs": 80593.94,
+        "bs": 80614.08,
         "origen": "referencia",
         "estado": "referencia",
         "verificado": null
