@@ -1,11 +1,11 @@
 {
-  "actualizado": "2026-12-14T02:27:17.435Z",
+  "actualizado": "2026-12-15T08:37:56.978Z",
   "tasa": {
     "usd": 939.5581,
     "eur": 1013.58588269,
     "fecha_valor": null,
     "fuente": "bcv.org.ve",
-    "verificado": "2026-12-14T02:27:10.508Z",
+    "verificado": "2026-12-15T08:37:49.971Z",
     "estado": "ok"
   },
   "productos": {
@@ -46,7 +46,7 @@
         "bs": 17142,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:11.874Z"
+        "verificado": "2026-12-15T08:37:51.252Z"
       },
       "locatel": {
         "url": "https://www.locatel.com.ve/mesigyna_inyectable_11_cc/p",
@@ -58,7 +58,7 @@
         "bs": 16566.2,
         "origen": "vtex",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:13.653Z"
+        "verificado": "2026-12-15T08:37:53.205Z"
       }
     },
     "espironolactona": {
@@ -84,19 +84,19 @@
         "bs": 9668,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:14.410Z"
+        "verificado": "2026-12-15T08:37:53.919Z"
       },
       "locatel": {
         "url": "https://www.locatel.com.ve/siefried_espironolactona_25mg_x_30_tabletas/p",
         "referencia": 7.6,
         "moneda_referencia": "USD",
-        "precio_origen": 7533.84,
+        "precio_origen": 9417.3,
         "moneda_origen": "VES",
-        "usd": 8.02,
-        "bs": 7533.84,
+        "usd": 10.02,
+        "bs": 9417.3,
         "origen": "vtex",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:15.476Z"
+        "verificado": "2026-12-15T08:37:55.112Z"
       }
     },
     "enanbolic": {
@@ -122,7 +122,7 @@
         "bs": 67298,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:16.171Z"
+        "verificado": "2026-12-15T08:37:55.963Z"
       },
       "suplementos": {
         "url": "https://suplementosvenezuela.com/products/enanbolic-10-amp",
@@ -134,7 +134,7 @@
         "bs": 96290.66,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:16.502Z"
+        "verificado": "2026-12-15T08:37:56.270Z"
       },
       "badan": {
         "url": "https://farmaciabadan.com/6972-testosterona-testosterona-enantato-250mg-ml-enanbolic",
@@ -172,7 +172,7 @@
         "bs": 81728,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:17.241Z"
+        "verificado": "2026-12-15T08:37:56.783Z"
       },
       "suplementos": {
         "url": "https://suplementosvenezuela.com/products/testobolic-nebido-undecanoate-testosterone-1-000mg",
@@ -184,7 +184,7 @@
         "bs": 111494.45,
         "origen": "json-ld",
         "estado": "ok",
-        "verificado": "2026-12-14T02:27:17.380Z"
+        "verificado": "2026-12-15T08:37:56.923Z"
       },
       "badan": {
         "url": "https://farmaciabadan.com/5784-testosterona-testostero-undecanoato-1g-4ml-testobolic",
