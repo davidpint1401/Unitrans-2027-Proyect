@@ -250,3 +250,11 @@ El código de este repositorio se publica bajo **CC0 1.0 Universal** (ver [`LICE
 
 © 2025 **Fundación Unitrans**. Organización sin fines de lucro · Venezuela
 Instagram: [@FundacionUnitrans](https://www.instagram.com/fundacionunitrans/) · Telegram: [t.me/FundacionUnitransOf](https://t.me/FundacionUnitransOf) · Correo: [fundaunitrans2020@gmail.com](mailto:fundaunitrans2020@gmail.com)
+
+
+## Estadísticas para el panel privado
+
+El panel de métricas de la fundación es un proyecto aparte (no forma parte de esta web). Lee los conteos
+de registros con la acción `estadisticas` de `google-apps-script/Codigo.gs`, protegida con una clave que se crea
+una vez ejecutando `crearClaveEstadisticas()` en el editor de Apps Script (queda en las propiedades del script,
+nunca en este repo). Solo devuelve conteos, nunca datos personales.
